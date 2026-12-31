@@ -1,0 +1,36 @@
+Layercake is distributed under the MIT license below.
+
+The package also includes Lucide and Feather icons (ISC and MIT), KaTeX
+fonts (OFL-1.1), Noctalia code (MIT) and sound effects (CC0). The Rust applications,
+embedded Lua runtime and bundled fonts have additional third-party notices. All notices and
+credits are installed in /usr/share/licenses/layercake/.
+
+The private FFmpeg shared libraries are licensed under LGPL-3.0-or-later.
+The FFmpeg build script and license texts are installed in
+/usr/share/licenses/layercake/ffmpeg/ alongside BSD notices for OpenH264 and
+Kvazaar. These libraries can be replaced with ABI-compatible builds.
+Download ffmpeg-source.tar.gz from the matching Layercake release at
+https://github.com/Ovenling/Layercake/releases or use the FFmpeg source
+link in Preview's About dialog.
+
+MIT License
+
+Copyright (c) 2026 Yan Li
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,18 @@
+Layercake uses FFmpeg
+
+Layercake is licensed under the MIT License. It dynamically links to shared
+libraries built from the unmodified FFmpeg 9.0.1 release (https://ffmpeg.org/).
+FFmpeg is copyright 2000–2026 the FFmpeg developers.
+FFmpeg and its use in Layercake are covered by the GNU Lesser General
+Public License, version 3 or later (LGPL-3.0-or-later).
+
+You may modify FFmpeg, replace its shared libraries with interface-compatible
+versions and reverse engineer Layercake to debug those modifications.
+
+The ffmpeg folder beside this notice contains COPYING.LGPLv3, COPYING.GPLv3
+and rebuild instructions.
+
+To download the corresponding FFmpeg source and build scripts at no charge,
+select “FFmpeg source” in Layercake Preview’s About dialog. Alternatively,
+visit https://github.com/Ovenling/Layercake/releases, choose your version
+of Layercake and download ffmpeg-source.tar.gz.

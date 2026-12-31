@@ -1,0 +1,65 @@
+Render a Layercake frame, image sequence, movie, or soundtrack.
+
+Options:
+  -h, --help                     Show command-line options.
+  --help-all                     Show all command-line options.
+  -f, --frame <frame>            Authoritative frame number.
+  --width <width>                Output width in scene units.
+  --height <height>              Output height in scene units.
+  --render-scale <percent>       Render resolution percentage: 25, 50, 100,
+                                 200, or 400; preserves scene dimensions.
+  -o, --output <path>            Still image path, such as frame.png or frame.jpg.
+  --lua <path>                   Lua composition source.
+  --props <json>                 JSON object passed as Lua composition props.
+  --profile                      Emit per-frame Lua, scene, layout, compositor,
+                                 readback, and mutation metrics as JSON.
+  --frames <start:end|all>       Inclusive start:end range, or all frames from
+                                 composition metadata/--duration.
+  --frames-dir <path>            Directory for numbered PNG frames.
+  --video-output <path>          Encode the rendered range to this MP4, WebM,
+                                 MOV, MKV, or GIF path.
+  --video-bitrate <rate>         Target H.264, H.265 or VP9 bitrate in bits/s
+                                 (1k to 1000M, e.g. 2500k or 2.5M).
+  --encoder <backend>            Video encoder backend (native).
+  --hardware-encoder <encoder>   Native hardware encoder: auto (GPU frames when
+                                 compatible, CPU fallback), none, or an FFmpeg
+                                 encoder name. h264_vulkan requires direct GPU
+                                 frames.
+  --hardware-decoder <decoder>   Video source decoder: none (CPU) or vulkan
+                                 (GPU decode and texture conversion).
+  --constant-frame-rate          Encode every timeline frame instead of
+                                 extending declared still-frame durations.
+  --codec <codec>                Video codec: h264, h265, vp9, prores, or gif.
+  --audio-output <path>          Export only the mixed soundtrack (wav, flac,
+                                 mp3, m4a, opus, ogg).
+  --transparent                  Preserve alpha in PNG, VP9, ProRes 4444, or
+                                 GIF exports.
+  --fps <fps>                    Export FPS as an integer or rational
+                                 numerator/denominator.
+  --duration <frames>            Composition duration in frames.
+  --backend <backend>            Render backend: egl, vulkan, opengl, or
+                                 software.
+  --workers <count>              Parallel render workers for frame ranges: auto
+                                 or 1-64.
+  --readback-depth <frames>      Maximum queued GPU readbacks (1-64).
+                                 Use 0 for automatic selection, 1 to wait
+                                 for each transfer. Memory limits can lower
+                                 the effective depth.
+  --audio <path>                 Optional audio track; it is looped/padded then
+                                 trimmed exactly.
+  --font <path>                  Font resource checked during preflight.
+  --image <path>                 Image resource checked during preflight;
+                                 repeatable.
+  --video-resource <path>        Video resource checked during preflight;
+                                 repeatable.
+  --resource-manifest <path>     Write the locked, SHA-256 resource manifest
+                                 during preflight.
+  --shader <path>                Shader resource checked during preflight.
+                                 This option is repeatable.
+  --motion-blur-samples <count>  Temporal samples per frame (1 disables blur;
+                                 maximum 64).
+  --shutter-angle <degrees>      Centered shutter angle, 0-360 degrees.
+  --motion-blur-scope <scope>    Blur all elements or only those with
+                                 motion_blur=true (all or selected).
+
+  --check-ffmpeg                 Check linked FFmpeg licenses and release features

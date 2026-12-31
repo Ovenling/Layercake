@@ -1,0 +1,36 @@
+return Layercake.composition {
+  width=192,height=128,fps=60,duration_in_frames=120,
+  inputs={
+    shader=Layercake.inputs.enum {choices={'silk_current','dune_light',
+      'alpine_glow','moonlit_tide','firefly_garden','cloud_sea','city_rain',
+      'ribbon_canyon','bauhaus_mobile','star_nursery','soap_bubbles','light_tracks',
+      'prism_drift','eclipse_halo','chromatic_weave','paper_fold',
+      'porcelain_pulse','pentagon_tunnel','synthwave','swirly_tunnel','topographic_drift','lava_lagoon','orbiting_arcs'},default='silk_current'},
+    params=Layercake.inputs.object {default={},fields={
+      speed=Layercake.inputs.number {optional=true},
+      time_offset=Layercake.inputs.number {optional=true},
+      seed=Layercake.inputs.number {optional=true},
+      grid_width=Layercake.inputs.number {optional=true},
+      swirl=Layercake.inputs.number {optional=true},
+      twist=Layercake.inputs.number {optional=true},
+      glow=Layercake.inputs.number {optional=true},
+      grain=Layercake.inputs.number {optional=true},
+      rotation=Layercake.inputs.number {optional=true},
+      relief=Layercake.inputs.number {optional=true},
+      shimmer=Layercake.inputs.number {optional=true},
+      density=Layercake.inputs.number {optional=true},
+      billow=Layercake.inputs.number {optional=true},
+      rain=Layercake.inputs.number {optional=true},
+      bend=Layercake.inputs.number {optional=true},
+      swing=Layercake.inputs.number {optional=true},
+      stars=Layercake.inputs.number {optional=true},
+      iridescence=Layercake.inputs.number {optional=true},
+      spread=Layercake.inputs.number {optional=true},
+    }},
+    opacity=Layercake.inputs.number {default=1},
+  },
+  setup=function(scene,inputs)
+    scene:shader {x=8,y=8,width=176,height=96,opacity=inputs.opacity,
+      source=Layercake.bg[inputs.shader](inputs.params)}
+  end,
+}

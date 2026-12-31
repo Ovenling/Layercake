@@ -1,0 +1,3204 @@
+---@meta
+
+-- Option and action records for the built-in component catalog.
+
+---@class Layercake.ThemeOptions
+---@field background? string
+---@field surface? string
+---@field surface_alt? string
+---@field foreground? string
+---@field muted? string
+---@field accent? string
+---@field border? string
+---@field shadow? string
+---@field success? string
+---@field warning? string
+---@field error? string
+---@field info? string
+---@field font_family? string
+---@field mono_family? string
+---@field radius? number
+---@field spacing? number
+
+---@alias Layercake.ComponentID string|number
+
+---@alias Layercake.ComponentSlotCallback fun(content: Layercake.Group<Layercake.Children>, width: number, height: number)
+
+---@class Layercake.ChartValueRecord
+---@field id? Layercake.ComponentID
+---@field value? Layercake.NumberValue
+---@field label? string
+---@field color? string
+---@field fill? string
+---@field radius? Layercake.NumberValue
+---@field opacity? Layercake.NumberValue
+---@field avatar? string
+
+---@alias Layercake.ChartValue Layercake.NumberValue|Layercake.ChartValueRecord
+
+---@class Layercake.ChartSeries
+---@field id? Layercake.ComponentID
+---@field label? string
+---@field color? string
+---@field values? Layercake.ChartValue[]|Layercake.Value<Layercake.ChartValue[]>
+
+---@class Layercake.ChartBarStyle
+---@field fill? string
+---@field color? string
+---@field radius? Layercake.NumberValue
+
+---@alias Layercake.TextAlignment 'left'|'center'|'right'
+
+---@class Layercake.ComponentNumberFormatting
+---@field decimals? integer|Layercake.Value<integer>
+---@field grouping? Layercake.BooleanValue
+---@field percent? Layercake.BooleanValue
+---@field decimal_separator? Layercake.StringValue
+---@field group_separator? Layercake.StringValue
+---@field prefix? Layercake.StringValue
+---@field suffix? Layercake.StringValue
+---@field number_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field format? fun(value: number): string|number
+
+---@class Layercake.DataItem
+---@field id? Layercake.ComponentID
+---@field value? Layercake.NumberValue
+---@field label? string|number|Layercake.Value<string|number>
+---@field color? Layercake.StringValue
+
+---@class Layercake.LeaderboardItem: Layercake.DataItem
+---@field avatar? Layercake.StringValue
+
+---@class Layercake.ValueThreshold
+---@field at Layercake.NumberValue
+---@field color? Layercake.StringValue
+
+---@class Layercake.MeterBand
+---@field from? Layercake.NumberValue
+---@field to? Layercake.NumberValue
+---@field color? Layercake.StringValue
+
+---@alias Layercake.TimerUnit 'days'|'hours'|'minutes'|'seconds'
+
+---@class Layercake.UnitGridContent
+---@field size number
+---@field color string
+
+---@class Layercake.WaterfallItem: Layercake.DataItem
+---@field kind? 'delta'|'subtotal'|'total'
+
+---@class Layercake.ScatterPoint: Layercake.DataItem
+---@field x? Layercake.NumberValue
+---@field y? Layercake.NumberValue
+---@field size? Layercake.NumberValue
+
+---@class Layercake.NumericRange
+---@field [1] Layercake.NumberValue
+---@field [2] Layercake.NumberValue
+
+---@class Layercake.HistogramSample
+---@field value Layercake.NumberValue
+---@field weight? Layercake.NumberValue
+
+---@class Layercake.HistogramHighlight
+---@field from Layercake.NumberValue
+---@field to Layercake.NumberValue
+
+---@class Layercake.CarouselItemInfo
+---@field index integer
+---@field id Layercake.ComponentID
+---@field width number
+---@field height number
+
+---@class Layercake.CarouselItem
+---@field id? Layercake.ComponentID
+---@field src? string
+---@field kind? 'image'|'video'
+---@field fit? 'contain'|'cover'
+---@field caption? string|number|Layercake.Value<string|number>
+---@field content? fun(slot: Layercake.Group<Layercake.Children>, info: Layercake.CarouselItemInfo)
+
+---@alias Layercake.AudioAnalysisBand 'low'|'mid'|'high'|'rms'|'peak'
+
+---@class Layercake.ExtendedAudioAnalysisFrame
+---@field time number
+---@field low? number
+---@field mid? number
+---@field high? number
+---@field rms? number
+---@field peak? number
+
+---@class Layercake.ExtendedAudioAnalysis
+---@field duration? number
+---@field frames Layercake.ExtendedAudioAnalysisFrame[]
+
+---@class Layercake.AudioFrequencyValue
+---@field frequency Layercake.NumberValue
+---@field value? Layercake.NumberValue
+
+---@alias Layercake.MeasurementPoint {x: Layercake.NumberValue, y: Layercake.NumberValue}|Layercake.NumericRange
+
+---@alias Layercake.TableCellValue string|number|boolean
+---@alias Layercake.TableCell Layercake.TableCellValue|Layercake.Value<Layercake.TableCellValue>
+---@alias Layercake.TableCellMap table<string|integer, Layercake.TableCell>
+
+---@class Layercake.DataTableColumn: Layercake.ComponentNumberFormatting
+---@field key? string
+---@field title? string
+---@field width? number
+---@field align? Layercake.TextAlignment
+---@field color? string
+
+---@class Layercake.DataTableRow
+---@field id? Layercake.ComponentID
+---@field cells? Layercake.TableCellMap|Layercake.Value<Layercake.TableCellMap>
+---@field [string] Layercake.TableCell|Layercake.TableCellMap|Layercake.Value<Layercake.TableCellMap>
+
+---@class Layercake.DataTableSort
+---@field column? integer|string
+---@field descending? boolean
+
+---@alias Layercake.FormulaTextValue string|number|Layercake.Value<string|number>
+---@alias Layercake.FormulaTerm Layercake.FormulaTextValue|Layercake.FormulaTextTerm|Layercake.FormulaFractionTerm|Layercake.FormulaScriptTerm|Layercake.FormulaRootTerm|Layercake.FormulaGroupTerm
+---@alias Layercake.FormulaTermSequence Layercake.FormulaTerm|Layercake.FormulaTerm[]
+
+---@class Layercake.FormulaTermColor
+---@field id? Layercake.ComponentID
+---@field color? Layercake.StringValue
+
+---@class Layercake.FormulaTextTerm: Layercake.FormulaTermColor, Layercake.ComponentNumberFormatting
+---@field type? 'text'
+---@field text? Layercake.FormulaTextValue
+---@field value? Layercake.FormulaTextValue
+
+---@class Layercake.FormulaFractionTerm: Layercake.FormulaTermColor
+---@field type 'fraction'
+---@field numerator? Layercake.FormulaTermSequence
+---@field denominator? Layercake.FormulaTermSequence
+---@field fraction_gap? Layercake.NumberValue
+
+---@class Layercake.FormulaScriptTerm: Layercake.FormulaTermColor
+---@field type 'script'
+---@field base? Layercake.FormulaTerm
+---@field sup? Layercake.FormulaTermSequence
+---@field sub? Layercake.FormulaTermSequence
+
+---@class Layercake.FormulaRootTerm: Layercake.FormulaTermColor
+---@field type 'root'
+---@field value? Layercake.FormulaTermSequence
+
+---@class Layercake.FormulaGroupTerm: Layercake.FormulaTermColor
+---@field type 'group'
+---@field terms? Layercake.FormulaTerm[]
+---@field left? Layercake.FormulaTextValue
+---@field right? Layercake.FormulaTextValue
+
+---@class Layercake.FormulaHighlightStyle
+---@field text_color? Layercake.StringValue|false
+---@field background_color? Layercake.StringValue|false
+---@field border_color? Layercake.StringValue|false
+---@field opacity? Layercake.NumberValue
+---@field padding_x? Layercake.NumberValue
+---@field padding_y? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field border_width? Layercake.NumberValue
+
+---@alias Layercake.FormulaCancel Layercake.ComponentID|table<Layercake.ComponentID, Layercake.ComponentID|boolean>
+---@alias Layercake.FormulaHighlight Layercake.ComponentID|table<Layercake.ComponentID, Layercake.ComponentID|Layercake.FormulaHighlightStyle>
+
+---@class Layercake.ButtonItem
+---@field text? string|number
+---@field variant? 'primary'|'secondary'|'destructive'|'icon'|'raised'|'flat'
+---@field fill? string
+
+---@class Layercake.SchemaField
+---@field id? string Defaults to the field name.
+---@field name? string
+---@field type? string
+---@field key? 'primary'|'foreign'|'unique'
+
+---@class Layercake.SchemaTable
+---@field id string
+---@field name? string
+---@field label? string
+---@field fields Layercake.SchemaField[]
+
+---@class Layercake.SchemaRelationship
+---@field from string
+---@field to string
+---@field from_field string
+---@field to_field string
+---@field kind? 'one_to_one'|'one_to_many'|'many_to_one'|'many_to_many'
+
+---@class Layercake.DiagramMotionOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field connector_duration? number
+---@field level_gap? number
+---@field animate? boolean
+
+---@class Layercake.DiagramHighlightOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+
+---@class Layercake.ActivityFeedItem
+---@field title? string
+---@field time? string
+---@field detail? string
+---@field color? string
+---@field icon? string
+
+---@class Layercake.ActivityFeedOptions: Layercake.ComponentOptions
+---@field border_width? number
+---@field circle_size? number
+---@field dash_animated? boolean
+---@field dash_pattern? table
+---@field dash_speed? number
+---@field dashed? boolean
+---@field items? table
+---@field max_items? number
+---@field row_height? number
+---@field stage? Layercake.Node
+
+---@class Layercake.ActivityFeedAnimateDashesOptions
+---@field speed? number
+
+---@class Layercake.ActivityFeedAnimateToOptions
+---@field at? number
+---@field connector_duration? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field index? number
+---@field item? Layercake.ActivityFeedItem
+---@field remove? boolean
+
+---@class Layercake.ActivityFeedState
+---@field dash_offset? number
+---@field index? number
+---@field item? Layercake.ActivityFeedItem
+---@field items? table
+---@field remove? boolean
+
+---@class Layercake.AnalogClockOptions: Layercake.ComponentOptions
+---@field face_color? Layercake.StringValue
+---@field hand_color? Layercake.StringValue
+---@field second_color? Layercake.StringValue
+---@field seconds? Layercake.NumberValue
+---@field show_seconds? Layercake.BooleanValue
+
+---@class Layercake.AppWindowOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field fill? string
+---@field header_fill? string
+---@field radius? number
+---@field title? string
+
+---@class Layercake.AreaChartOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field max? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field series? table|Layercake.Value<table>
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_max? Layercake.NumberValue
+---@field y_min? Layercake.NumberValue
+
+---@class Layercake.AudienceBreakdownOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+---@field unit? Layercake.StringValue
+
+---@class Layercake.AudioVisualizerControls
+---@field channel? 'rms'|'peak'|Layercake.Value<'rms'|'peak'>
+---@field color? Layercake.StringValue Spectrum bar color; waveform paint is fixed at construction.
+---@field gain? Layercake.NumberValue
+---@field gap? Layercake.NumberValue
+---@field labels? (string|number)[]|Layercake.Value<(string|number)[]>
+---@field max? Layercake.NumberValue
+---@field max_frequency? Layercake.NumberValue
+---@field min_frequency? Layercake.NumberValue
+---@field offset? Layercake.NumberValue
+---@field show_labels? Layercake.BooleanValue
+---@field smoothing? Layercake.NumberValue
+---@field source_time? Layercake.NumberValue
+---@field values? (Layercake.NumberValue|Layercake.AudioFrequencyValue)[]|Layercake.Value<(Layercake.NumberValue|Layercake.AudioFrequencyValue)[]>
+---@field window? Layercake.NumberValue
+---@field colors? Layercake.StringValue[]|Layercake.Value<Layercake.StringValue[]>
+
+---@class Layercake.AudioVisualizerOptions: Layercake.ComponentOptions, Layercake.AudioVisualizerControls
+---@field analysis? string|Layercake.ExtendedAudioAnalysis|Layercake.Value<string|Layercake.ExtendedAudioAnalysis>
+---@field axis_color? Layercake.StringValue
+---@field bands? Layercake.AudioAnalysisBand[]|Layercake.Value<Layercake.AudioAnalysisBand[]>
+---@field count? integer
+---@field line_width? Layercake.NumberValue
+---@field mode? 'spectrum'|'waveform'
+---@field radius? Layercake.NumberValue
+
+---@class Layercake.AudioVisualizerState: Layercake.AudioVisualizerControls
+---@field analysis? nil The analysis source is fixed at construction.
+
+---@class Layercake.AvatarOptions: Layercake.ComponentOptions
+---@field color? string
+---@field fill? string
+---@field initials? string
+---@field src? string
+
+---@class Layercake.AvatarStackOptions: Layercake.ComponentOptions
+---@field avatar_width? number
+---@field people? table
+---@field spacing? number
+
+---@class Layercake.AwardRosetteOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field label? Layercake.StringValue
+---@field pleats? integer|Layercake.Value<integer>
+---@field progress? Layercake.NumberValue
+---@field subtitle? Layercake.StringValue
+
+---@class Layercake.BadgeOptions: Layercake.ComponentOptions
+---@field color? string
+---@field fill? string
+---@field kind? string
+---@field radius? number
+---@field stroke? string
+---@field stroke_width? number
+---@field text? string
+---@field variant? string
+
+---@class Layercake.BannerOptions: Layercake.ComponentOptions
+---@field kind? string
+---@field message? string
+
+---@class Layercake.BarChartOptions: Layercake.ComponentOptions
+---@field axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field axis_font_size? Layercake.NumberValue
+---@field axis_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field bar_styles? Layercake.ChartBarStyle[]|Layercake.Value<Layercake.ChartBarStyle[]>
+---@field color? Layercake.StringValue
+---@field colors? string[]|Layercake.Value<string[]>
+---@field decimal_separator? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field format? fun(value: number): string|number
+---@field gap? Layercake.NumberValue
+---@field group_separator? Layercake.StringValue
+---@field grouping? Layercake.BooleanValue
+---@field label? Layercake.StringValue
+---@field labels? boolean|string[]|Layercake.Value<boolean|string[]>
+---@field legend? Layercake.BooleanValue
+---@field line_width? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field number_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field padding? Layercake.NumberValue
+---@field percent? Layercake.BooleanValue
+---@field prefix? Layercake.StringValue
+---@field radius? Layercake.NumberValue
+---@field series? Layercake.ChartSeries[]|Layercake.Value<Layercake.ChartSeries[]>
+---@field show_points? Layercake.BooleanValue
+---@field show_values? Layercake.BooleanValue
+---@field style? 'clean'|'minimal'|'grid'|'vibrant'|Layercake.Value<'clean'|'minimal'|'grid'|'vibrant'>
+---@field suffix? Layercake.StringValue
+---@field value_axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field value_font_size? Layercake.NumberValue
+---@field values? Layercake.ChartValue[]|Layercake.Value<Layercake.ChartValue[]>
+
+---@class Layercake.BarcodeOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field code? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field muted_color? Layercake.StringValue
+---@field paper_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field surface_alt_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.BeforeAfterOptions: Layercake.ComponentOptions
+---@field after? string
+---@field after_label? string
+---@field before? string
+---@field before_label? string
+---@field split? number
+
+---@class Layercake.BeforeAfterState
+---@field split? number
+
+---@class Layercake.BezierEditorOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field grid_color? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field points? boolean|table|Layercake.Value<boolean|table>
+---@field progress? Layercake.NumberValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.BoxPlotOptions: Layercake.ComponentOptions
+---@field axis_color? Layercake.StringValue
+---@field axis_format? table|Layercake.Value<table>
+---@field box_width? Layercake.NumberValue
+---@field grid? Layercake.BooleanValue
+---@field grid_color? Layercake.StringValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field mean_color? Layercake.StringValue
+---@field median_color? Layercake.StringValue
+---@field min? Layercake.NumberValue
+---@field orientation? 'horizontal'|'vertical'|Layercake.Value<'horizontal'|'vertical'>
+---@field outlier_capacity? integer|Layercake.Value<integer>
+---@field outlier_jitter? Layercake.NumberValue
+---@field outlier_size? Layercake.NumberValue
+---@field padding_bottom? Layercake.NumberValue
+---@field padding_left? Layercake.NumberValue
+---@field padding_right? Layercake.NumberValue
+---@field padding_top? Layercake.NumberValue
+---@field seed? Layercake.NumberValue
+---@field show_mean? Layercake.BooleanValue
+---@field whiskers? 'minmax'|'tukey'|Layercake.Value<'minmax'|'tukey'>
+
+---@class Layercake.BreadcrumbOptions: Layercake.ComponentOptions
+---@field font_size? number
+---@field gap? number
+---@field items? table
+---@field max_items? number
+
+---@class Layercake.BreadcrumbAnimateToOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field items? table
+---@field stagger? number
+
+---@class Layercake.BreadcrumbState
+---@field items? table
+
+---@class Layercake.BrowserWindowOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field address_fill? string
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field fill? string
+---@field header_fill? string
+---@field page? function
+---@field radius? number
+---@field url? string
+
+---@class Layercake.BulletListOptions: Layercake.ComponentOptions
+---@field gap? number
+---@field items? table
+---@field line_height? number
+---@field marker_width? number
+---@field row_height? number
+
+---@class Layercake.BumpChartOptions: Layercake.ComponentOptions
+---@field columns? table|Layercake.Value<table>
+---@field font_family? string
+---@field max_rank? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field series? table|Layercake.Value<table>
+
+---@class Layercake.BurstCalloutOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field fill? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field inner_ratio? Layercake.NumberValue
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field spikes? integer|Layercake.Value<integer>
+---@field stroke_width? Layercake.NumberValue
+---@field subtitle? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+---@field value? Layercake.StringValue
+
+---@class Layercake.ButtonOptions: Layercake.ComponentOptions
+---@field color? string
+---@field depth? number
+---@field edge_fill? string
+---@field fill? string
+---@field font_size? number
+---@field icon? string
+---@field press? number
+---@field pressed? boolean
+---@field radius? number
+---@field text? string|number
+---@field variant? 'primary'|'secondary'|'destructive'|'icon'|'raised'|'flat'
+
+---@class Layercake.ButtonClickOptions
+---@field at? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field hold_duration? number
+---@field press_duration? number
+---@field release_duration? number
+
+---@class Layercake.ButtonState
+---@field press? number
+---@field pressed? boolean
+---@field text? string|number
+
+---@class Layercake.ButtonGroupOptions: Layercake.ComponentOptions
+---@field gap? number
+---@field items? (string|Layercake.ButtonItem)[]
+---@field variant? 'primary'|'secondary'|'destructive'|'icon'|'raised'|'flat'
+
+---@class Layercake.CalendarOptions: Layercake.ComponentOptions
+---@field compact_time_labels? boolean|table
+---@field date_range? string
+---@field day_header_height? number
+---@field days? table
+---@field end_hour? number
+---@field event_detail_size? number
+---@field event_time_size? number
+---@field event_title_size? number
+---@field events? table
+---@field fill? string
+---@field gutter_width? number
+---@field highlight_fill? string
+---@field min_event_height? number
+---@field radius? number
+---@field selected_day? number
+---@field start_hour? number
+---@field surface_gradient? string
+---@field title? string
+---@field title_height? number
+
+---@class Layercake.CalendarState
+---@field selected_day? number
+
+---@class Layercake.CalendarHeatmapOptions: Layercake.ComponentOptions
+---@field cell_size? Layercake.NumberValue
+---@field color? string
+---@field colors? table|Layercake.Value<table>
+---@field day_labels? table|Layercake.Value<table>
+---@field empty_color? Layercake.StringValue
+---@field end_date? Layercake.StringValue
+---@field font_family? string
+---@field gap? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field missing_color? Layercake.StringValue
+---@field missing_opacity? Layercake.NumberValue
+---@field selected_date? Layercake.StringValue
+---@field selection_color? Layercake.StringValue
+---@field show_legend? Layercake.BooleanValue
+---@field show_months? Layercake.BooleanValue
+---@field show_weekdays? Layercake.BooleanValue
+---@field start_date? Layercake.StringValue
+---@field value_format? table|Layercake.Value<table>
+---@field week_start? Layercake.StringValue
+
+---@alias Layercake.CallScreenStatus 'incoming'|'connecting'|'active'|'ended'
+
+---@class Layercake.CallScreenOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field avatar? Layercake.ComponentSlotCallback
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field elapsed? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field initials? Layercake.StringValue
+---@field muted? Layercake.BooleanValue
+---@field muted_color? Layercake.StringValue
+---@field secondary_color? Layercake.StringValue
+---@field speaker? Layercake.BooleanValue
+---@field state? Layercake.CallScreenStatus|Layercake.Value<Layercake.CallScreenStatus>
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.CalloutOptions: Layercake.ComponentOptions
+---@field target_x? number
+---@field target_y? number
+---@field text? string
+
+---@class Layercake.CameraApertureOptions: Layercake.ComponentOptions
+---@field aperture_color? Layercake.StringValue
+---@field blade_color? Layercake.StringValue
+---@field blades? integer|Layercake.Value<integer>
+---@field color? string
+---@field edge_color? Layercake.StringValue
+---@field label? Layercake.StringValue
+---@field opening? Layercake.NumberValue
+---@field rim_color? Layercake.StringValue
+---@field show_outline? Layercake.BooleanValue
+---@field twist? number
+
+---@class Layercake.CandlestickChartOptions: Layercake.ComponentOptions
+---@field axis_color? Layercake.StringValue
+---@field axis_format? table|Layercake.Value<table>
+---@field body_width? Layercake.NumberValue
+---@field candles? table|Layercake.Value<table>
+---@field down_color? Layercake.StringValue
+---@field font_family? string
+---@field grid? Layercake.BooleanValue
+---@field hollow? boolean
+---@field indicators? table|Layercake.Value<table>
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field min_body_height? Layercake.NumberValue
+---@field padding_bottom? Layercake.NumberValue
+---@field padding_left? Layercake.NumberValue
+---@field padding_right? Layercake.NumberValue
+---@field padding_top? Layercake.NumberValue
+---@field range_padding? Layercake.NumberValue
+---@field scroll_offset? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field selection_color? Layercake.StringValue
+---@field show_legend? Layercake.BooleanValue
+---@field show_readout? Layercake.BooleanValue
+---@field show_volume? Layercake.BooleanValue
+---@field tick_color? Layercake.StringValue
+---@field tick_count? integer|Layercake.Value<integer>
+---@field time_axis_format? table|Layercake.Value<table>
+---@field time_format? function
+---@field time_max? Layercake.NumberValue
+---@field time_min? Layercake.NumberValue
+---@field up_color? Layercake.StringValue
+---@field value_format? table|Layercake.Value<table>
+---@field visible_count? integer|Layercake.Value<integer>
+---@field volume_gap? Layercake.NumberValue
+---@field volume_height? Layercake.NumberValue
+---@field volume_max? Layercake.NumberValue
+---@field x_mode? Layercake.StringValue
+
+---@class Layercake.ChapterCardOptions: Layercake.ComponentOptions
+---@field number? string
+---@field title? string
+
+---@class Layercake.ChatThreadOptions: Layercake.ComponentOptions
+---@field avatar_gap? number
+---@field avatar_position? 'top'|'center'|'bottom'
+---@field avatar_size? number
+---@field border_color? string
+---@field border_width? number
+---@field bubble_radius? number
+---@field bubble_tail? boolean
+---@field bubble_tail_rise? number
+---@field bubble_width? number
+---@field bubbles? boolean
+---@field fit_bubble_width? boolean
+---@field font_size? number
+---@field max_bubble_width? number
+---@field max_messages? number
+---@field max_reactions? number
+---@field messages? table
+---@field metadata_outside? boolean
+---@field mine_fill? string
+---@field name_font_size? number
+---@field other_fill? string
+---@field padding? number
+---@field reaction_gap? number
+---@field reaction_padding? number
+---@field row_height? number
+
+---@class Layercake.ChatThreadAnimateToOptions
+---@field at? number
+---@field distance? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field index? number
+---@field message? table
+---@field messages? table
+---@field remove? boolean
+---@field stagger? number
+
+---@class Layercake.ChatThreadHighlightOptions
+---@field at? number
+---@field bounds? table
+---@field color? string
+---@field duration? number
+---@field index? number
+---@field kind? string
+---@field target? string
+---@field text? string
+
+---@class Layercake.ChatThreadState
+---@field messages? table
+
+---@class Layercake.CheckboxOptions: Layercake.ComponentOptions
+---@field checked? boolean
+---@field label? string
+
+---@class Layercake.CheckboxAnimateToOptions
+---@field at? number
+---@field checked? boolean
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+
+---@class Layercake.CheckboxState
+---@field checked? boolean
+---@field progress? number
+
+---@class Layercake.ChordOptions: Layercake.ComponentOptions
+---@field angle_gap? Layercake.NumberValue
+---@field animate? Layercake.BooleanValue
+---@field center_x? Layercake.NumberValue
+---@field center_y? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? integer
+---@field items? table|Layercake.Value<table>
+---@field label_gap? Layercake.NumberValue
+---@field label_width? Layercake.NumberValue
+---@field links? table|Layercake.Value<table>
+---@field min_label_angle? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field ribbon_opacity? Layercake.NumberValue
+---@field ring_width? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field show_labels? Layercake.BooleanValue
+---@field start_angle? Layercake.NumberValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.ClickIndicatorOptions: Layercake.ComponentOptions
+---@field color? string
+---@field progress? number
+
+---@class Layercake.CodeDiffOptions: Layercake.ComponentOptions
+---@field font_size? number
+---@field language? string
+---@field lines? table
+---@field row_height? number
+---@field theme? string
+
+---@class Layercake.CodeEditorOptions: Layercake.ComponentOptions
+---@field active_line? number
+---@field code? string
+---@field font_size? number
+---@field language? string
+---@field line_numbers? boolean
+---@field radius? number
+---@field theme? string
+---@field title? string
+---@field visible_lines? number
+
+---@class Layercake.ColorWheelOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field hue? Layercake.NumberValue
+---@field saturation? Layercake.NumberValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.CommandPaletteOptions: Layercake.ComponentOptions
+---@field focused? boolean
+---@field footer? string
+---@field items? table
+---@field placeholder? string
+---@field query? string
+---@field selected? number
+---@field visible_rows? number
+
+---@class Layercake.CommentThreadOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field comments? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field reveal? number
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.ComparisonBarsOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field items? (Layercake.NumberValue|Layercake.DataItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.DataItem)[]>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field row_height? number
+---@field track_color? Layercake.StringValue
+
+---@class Layercake.ComparisonCardOptions: Layercake.ComponentOptions
+---@field after? string
+---@field after_title? string
+---@field before? string
+---@field before_title? string
+
+---@class Layercake.CompassOptions: Layercake.ComponentOptions
+---@field face_color? Layercake.StringValue
+---@field heading? Layercake.NumberValue
+---@field needle_color? Layercake.StringValue
+---@field tail_color? Layercake.StringValue
+
+---@class Layercake.ConnectorComponentOptions: Layercake.ComponentOptions
+---@field arrow_length? number
+---@field arrow_style? string
+---@field color? string
+---@field corner_radius? number
+---@field elbow_x? number
+---@field font_size? number
+---@field label? string
+---@field label_background_color? string
+---@field label_background_radius? number
+---@field label_color? string
+---@field label_padding? number
+---@field route? string
+---@field stroke_width? number
+---@field x1? number
+---@field x2? number
+---@field y1? number
+---@field y2? number
+
+---@class Layercake.CorrelogramOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? number
+---@field matrix? table|Layercake.Value<table>
+---@field negative_color? Layercake.StringValue
+---@field positive_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field show_values? Layercake.BooleanValue
+---@field variables? table|Layercake.Value<table>
+
+---@class Layercake.CountdownStickerOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field active_label? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field expired_label? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field remaining_seconds? integer|Layercake.Value<integer>
+---@field secondary_color? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.CreatorAlertOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field message? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.CreatorAvatarAlertOptions: Layercake.CreatorAlertOptions
+---@field avatar? Layercake.ComponentSlotCallback
+---@field initials? Layercake.StringValue
+
+---@class Layercake.DonationAlertOptions: Layercake.CreatorAlertOptions
+---@field amount? Layercake.NumberValue
+---@field currency? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field donor? Layercake.StringValue
+
+---@class Layercake.RaidAlertOptions: Layercake.CreatorAvatarAlertOptions
+---@field creator? Layercake.StringValue
+---@field viewers? integer|Layercake.Value<integer>
+
+---@class Layercake.SubscriberAlertOptions: Layercake.CreatorAvatarAlertOptions
+---@field months? integer|Layercake.Value<integer>
+---@field supporter? Layercake.StringValue
+---@field tier? Layercake.StringValue
+
+---@class Layercake.CreatorListOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.CreditsRollOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field color? string
+---@field column_gap? Layercake.NumberValue
+---@field columns? integer|Layercake.Value<integer>
+---@field duration? Layercake.NumberValue
+---@field entry_spacing? number
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field padding? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field role_color? Layercake.StringValue
+---@field role_width? Layercake.NumberValue
+---@field section_spacing? number
+---@field sections? table|Layercake.Value<table>
+---@field speed? Layercake.NumberValue
+---@field start_time? Layercake.NumberValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+---@field title_size? integer|Layercake.Value<integer>
+---@field title_spacing? number
+
+---@class Layercake.CursorOptions: Layercake.ComponentOptions
+---@field color? string
+---@field kind? string
+
+---@class Layercake.DataTableOptions: Layercake.ComponentOptions
+---@field animate_sort? Layercake.BooleanValue
+---@field change_color? Layercake.StringValue
+---@field columns? Layercake.DataTableColumn[]|Layercake.Value<Layercake.DataTableColumn[]>
+---@field fill? string
+---@field font_size? number
+---@field header_color? Layercake.StringValue
+---@field header_fill? Layercake.StringValue
+---@field highlight_changes? Layercake.BooleanValue
+---@field highlight_duration? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field reorder_duration? Layercake.NumberValue
+---@field row_height? number
+---@field rows? Layercake.DataTableRow[]|Layercake.Value<Layercake.DataTableRow[]>
+---@field scroll_offset? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID|Layercake.Value<Layercake.ComponentID>
+---@field sort? Layercake.DataTableSort|Layercake.Value<Layercake.DataTableSort>
+---@field visible_rows? integer
+
+---@class Layercake.DatabaseSchemaOptions: Layercake.ComponentOptions
+---@field border_color? string
+---@field columns? number
+---@field field_height? number
+---@field gap? number
+---@field header_height? number
+---@field line_color? string
+---@field relationships? Layercake.SchemaRelationship[]
+---@field row_gap? number
+---@field table_width? number
+---@field tables? Layercake.SchemaTable[]
+
+---@class Layercake.DecisionTreeOptions: Layercake.ComponentOptions
+---@field nodes? table
+---@field selected_path? table
+
+---@class Layercake.DependencyGraphOptions: Layercake.ComponentOptions
+---@field edges? table
+---@field line_color? string
+---@field nodes? table
+
+---@class Layercake.DeviceFrameOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field base_fill? string
+---@field bezel? number
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field fill? string
+---@field kind? string
+---@field notch? boolean|table
+---@field notch_position? string
+---@field radius? number
+---@field screen_fill? string
+---@field screen_radius? number
+---@field side_buttons? boolean|table
+
+---@class Layercake.DiagramNodeOptions: Layercake.ComponentOptions
+---@field fill? string
+---@field label? string
+---@field subtitle? string
+---@field title? string
+
+---@class Layercake.DialogOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field message? string
+---@field title? string
+
+---@class Layercake.DocumentPagesOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field block_spacing? number
+---@field color? Layercake.StringValue
+---@field curl_radius? Layercake.NumberValue
+---@field flip? table|Layercake.Value<table>
+---@field flip_corner? Layercake.StringValue
+---@field flip_duration? Layercake.NumberValue
+---@field flip_easing? Layercake.StringValue
+---@field flip_shadow? Layercake.NumberValue
+---@field flip_thickness? Layercake.NumberValue
+---@field flip_translucency? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field footer_height? Layercake.NumberValue
+---@field heading_size? integer|Layercake.Value<integer>
+---@field highlight? Layercake.StringValue
+---@field highlight_color? Layercake.StringValue
+---@field line_height? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field page? Layercake.StringValue
+---@field page_duration? Layercake.NumberValue
+---@field page_transition? Layercake.StringValue
+---@field pages? table|Layercake.Value<table>
+---@field paper_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field scroll? number
+---@field scroll_speed? Layercake.NumberValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.DonutChartOptions: Layercake.ComponentOptions
+---@field center? Layercake.StringValue
+---@field colors? table|Layercake.Value<table>
+---@field decimals? Layercake.NumberValue
+---@field font_size? number
+---@field format? fun(value: number): string|number
+---@field legend? Layercake.BooleanValue
+---@field legend_mode? Layercake.StringValue
+---@field number_format? table|Layercake.Value<table>
+---@field padding? Layercake.NumberValue
+---@field style? Layercake.StringValue
+---@field thickness? Layercake.NumberValue
+---@field track_color? Layercake.StringValue
+---@field values? table|Layercake.Value<table>
+
+---@class Layercake.DumbbellChartOptions: Layercake.ComponentOptions
+---@field color? string
+---@field font_family? string
+---@field from_color? Layercake.StringValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field show_values? Layercake.BooleanValue
+---@field to_color? Layercake.StringValue
+
+---@class Layercake.EasingGraphOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field curve? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field grid_color? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.EmojiSliderOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field average? boolean|number|Layercake.Value<boolean|number>
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field prompt? Layercake.StringValue
+---@field secondary_color? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.EmptyStateOptions: Layercake.ComponentOptions
+---@field kind? string
+---@field message? string
+---@field title? string
+---@field title_size? number
+
+---@class Layercake.EndCardOptions: Layercake.ComponentOptions
+---@field link? string
+---@field logo? string
+---@field qr? string
+---@field subtitle? string
+---@field title? string
+
+---@class Layercake.EngagementHeatmapOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field hours? number|table|Layercake.Value<number|table>
+---@field max_value? Layercake.NumberValue
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected_day? integer|Layercake.Value<integer>
+---@field selected_hour? integer|Layercake.Value<integer>
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+---@field values? table|Layercake.Value<table>
+
+---@class Layercake.ExplodedViewOptions: Layercake.ComponentOptions
+---@field caption? Layercake.StringValue
+---@field caption_font_size? Layercake.NumberValue
+---@field caption_height? Layercake.NumberValue
+---@field font_size? number
+---@field label_height? Layercake.NumberValue
+---@field label_width? Layercake.NumberValue
+---@field leader_color? Layercake.StringValue
+---@field parts? table|Layercake.Value<table>
+---@field progress? Layercake.NumberValue
+
+---@class Layercake.FeatureCardOptions: Layercake.ComponentOptions
+---@field description? string
+---@field icon? string
+---@field title? string
+
+---@class Layercake.FileTreeOptions: Layercake.ComponentOptions
+---@field disclosure_gap? number
+---@field fill? string
+---@field guide_color? string
+---@field icon_gap? number
+---@field icon_size? number
+---@field indent? number
+---@field items? table
+---@field row_height? number
+---@field selected? number
+---@field selected_fill? string
+
+---@class Layercake.FilmCountdownOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field duration? Layercake.NumberValue
+---@field face_color? Layercake.StringValue
+---@field from? integer|Layercake.Value<integer>
+---@field label? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field start? Layercake.NumberValue
+---@field value? integer|Layercake.Value<integer>
+
+---@class Layercake.FilmstripOptions: Layercake.ComponentOptions
+---@field border_color? Layercake.StringValue
+---@field fill? string
+---@field fit? Layercake.StringValue
+---@field frame_height? Layercake.NumberValue
+---@field frame_width? Layercake.NumberValue
+---@field gap? Layercake.NumberValue
+---@field index? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field playhead? Layercake.NumberValue
+---@field playhead_color? Layercake.StringValue
+---@field radius? Layercake.NumberValue
+---@field scroll_offset? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field selection_color? Layercake.StringValue
+---@field show_timestamps? Layercake.BooleanValue
+---@field src? Layercake.StringValue
+---@field time_decimals? Layercake.NumberValue
+---@field times? table|Layercake.Value<table>
+
+---@class Layercake.FishboneOptions: Layercake.ComponentOptions
+---@field categories? table
+---@field category_width? number
+---@field cause_height? number
+---@field cause_width? number
+---@field column_gap? number
+---@field effect? string
+---@field effect_fill? string
+
+---@class Layercake.FlameGraphOptions: Layercake.ComponentOptions
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field spans? table|Layercake.Value<table>
+
+---@class Layercake.FlipCalendarOptions: Layercake.ComponentOptions
+---@field from_day? integer|Layercake.Value<integer>
+---@field month? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field to_day? integer|Layercake.Value<integer>
+---@field year? string
+
+---@class Layercake.FlowDiagramOptions: Layercake.ComponentOptions
+---@field gap? number
+---@field node_height? number
+---@field node_width? number
+---@field nodes? table
+
+---@class Layercake.FolderFilesOptions: Layercake.ComponentOptions
+---@field files? table|Layercake.Value<table>
+---@field label? Layercake.StringValue
+---@field paper_color? Layercake.StringValue
+
+---@class Layercake.FormPanelOptions: Layercake.ComponentOptions
+---@field border_color? string
+---@field description? string
+---@field description_height? number
+---@field description_size? number
+---@field field_gap? number
+---@field fields? table
+---@field fill? string
+---@field loading_text? string
+---@field padding? number
+---@field radius? number
+---@field submit_icon? string
+---@field submit_state? string
+---@field submit_text? string
+---@field success_text? string
+---@field title? string
+---@field title_size? number
+
+---@class Layercake.FormPanelState
+---@field fields? table
+---@field submit_state? string
+
+---@class Layercake.FormulaBlockOptions: Layercake.ComponentOptions
+---@field alignment? Layercake.TextAlignment|Layercake.Value<Layercake.TextAlignment>
+---@field cancel? Layercake.FormulaCancel|Layercake.Value<Layercake.FormulaCancel>
+---@field cancel_progress? Layercake.NumberValue
+---@field cancellation_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field display? Layercake.BooleanValue
+---@field fit? Layercake.BooleanValue
+---@field font_family? Layercake.StringValue
+---@field font_size? integer|Layercake.Value<integer>
+---@field font_weight? Layercake.NumberValue
+---@field fraction_gap? Layercake.NumberValue
+---@field gap? Layercake.NumberValue
+---@field highlight? Layercake.FormulaHighlight|Layercake.Value<Layercake.FormulaHighlight>
+---@field highlight_style? Layercake.StringValue|Layercake.FormulaHighlightStyle|Layercake.Value<Layercake.FormulaHighlightStyle>
+---@field latex? Layercake.StringValue
+---@field substitutions? table<Layercake.ComponentID, Layercake.FormulaTextValue>|Layercake.Value<table<Layercake.ComponentID, Layercake.FormulaTextValue>>
+---@field terms? Layercake.FormulaTerm[]|Layercake.Value<Layercake.FormulaTerm[]>
+---@field text_align? 'left'|'center'|'right'
+
+---@class Layercake.FunnelChartOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field gap? Layercake.NumberValue
+---@field items? (Layercake.NumberValue|Layercake.DataItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.DataItem)[]>
+---@field label_color? Layercake.StringValue
+---@field max? Layercake.NumberValue
+---@field show_dropoff? Layercake.BooleanValue
+---@field show_percent? Layercake.BooleanValue
+---@field values? (Layercake.NumberValue|Layercake.DataItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.DataItem)[]>
+---@field colors? Layercake.StringValue[]|Layercake.Value<Layercake.StringValue[]>
+
+---@class Layercake.GanttChartOptions: Layercake.ComponentOptions
+---@field axis_format? table|Layercake.Value<table>
+---@field dependency_color? Layercake.StringValue
+---@field grid_color? Layercake.StringValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field now? Layercake.NumberValue
+---@field now_color? Layercake.StringValue
+---@field padding_bottom? Layercake.NumberValue
+---@field padding_left? Layercake.NumberValue
+---@field padding_right? Layercake.NumberValue
+---@field padding_top? Layercake.NumberValue
+---@field row_gap? Layercake.NumberValue
+---@field row_height? Layercake.NumberValue
+---@field scroll_offset? Layercake.NumberValue
+---@field tasks? table|Layercake.Value<table>
+---@field tick_count? integer|Layercake.Value<integer>
+
+---@class Layercake.GaugeOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field bands? Layercake.MeterBand[]|Layercake.Value<Layercake.MeterBand[]>
+---@field color? Layercake.StringValue
+---@field fill? Layercake.StringValue
+---@field font_size? number
+---@field label? Layercake.StringValue
+---@field label_height? number
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field orientation? 'horizontal'|'vertical'
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field show_label? boolean
+---@field target? Layercake.NumberValue
+---@field target_color? Layercake.StringValue
+---@field text_align? 'left'|'center'|'right'
+---@field text_color? Layercake.StringValue
+---@field thickness? number
+---@field thresholds? Layercake.ValueThreshold[]|Layercake.Value<Layercake.ValueThreshold[]>
+---@field track_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.GenealogicalTreeOptions: Layercake.ComponentOptions
+---@field animate? boolean
+---@field families? table
+---@field gap? number
+---@field level_gap? number
+---@field node_height? number
+---@field node_width? number
+---@field padding? number
+---@field partner_gap? number
+---@field people? table
+
+---@class Layercake.GeometryBoardOptions: Layercake.ComponentOptions
+---@field animate? Layercake.BooleanValue
+---@field background_color? Layercake.StringValue
+---@field font_family? string
+---@field grid? Layercake.BooleanValue
+---@field label_padding? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field point_outline_color? Layercake.StringValue
+---@field point_outline_width? Layercake.NumberValue
+---@field points? table|Layercake.Value<table>
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_max? Layercake.NumberValue
+---@field y_min? Layercake.NumberValue
+
+---@class Layercake.GradientLegendOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field font_family? string
+---@field label? Layercake.StringValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field stops? table|Layercake.Value<table>
+---@field ticks? integer|Layercake.Value<integer>
+---@field unit? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.HashtagBoardOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.HeatmapOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field cell_size? number
+---@field colors? Layercake.StringValue[]|Layercake.Value<Layercake.StringValue[]>
+---@field column_labels? (string|number)[]|Layercake.Value<(string|number)[]>
+---@field columns? integer
+---@field empty_color? Layercake.StringValue
+---@field font_size? number
+---@field gap? number
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field row_labels? (string|number)[]|Layercake.Value<(string|number)[]>
+---@field rows? integer
+---@field show_values? boolean
+---@field text_color? Layercake.StringValue
+---@field thresholds? Layercake.ValueThreshold[]|Layercake.Value<Layercake.ValueThreshold[]>
+---@field values? Layercake.NumberValue[][]|Layercake.Value<Layercake.NumberValue[][]>
+
+---@class Layercake.HighlightOptions: Layercake.ComponentOptions
+---@field color? string
+---@field radius? number
+---@field stroke_width? number
+
+---@class Layercake.HistogramOptions: Layercake.ComponentOptions
+---@field animate? Layercake.BooleanValue
+---@field axis_color? Layercake.StringValue
+---@field axis_decimals? integer|Layercake.Value<integer>
+---@field bin_decimals? integer|Layercake.Value<integer>
+---@field bins? integer|Layercake.NumberValue[]|Layercake.Value<Layercake.NumberValue[]>|Layercake.Value<integer>
+---@field color? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field density? Layercake.BooleanValue
+---@field gap? Layercake.NumberValue
+---@field grid? boolean
+---@field grid_color? Layercake.StringValue
+---@field highlight? Layercake.HistogramHighlight|Layercake.Value<Layercake.HistogramHighlight>
+---@field highlight_color? Layercake.StringValue
+---@field max? Layercake.NumberValue
+---@field max_count? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field padding_bottom? number
+---@field padding_left? number
+---@field padding_right? number
+---@field padding_top? number
+---@field reveal_duration? Layercake.NumberValue
+---@field reveal_stagger? Layercake.NumberValue
+---@field reveal_start? Layercake.NumberValue
+---@field samples? (Layercake.NumberValue|Layercake.HistogramSample)[]|Layercake.Value<(Layercake.NumberValue|Layercake.HistogramSample)[]>
+---@field show_values? Layercake.BooleanValue
+
+---@class Layercake.IconOptions: Layercake.ComponentOptions
+---@field color? string
+---@field stroke_width? number
+---@field symbol? string
+
+---@class Layercake.ImageGridOptions: Layercake.ComponentOptions
+---@field cell_height? number
+---@field cell_width? number
+---@field columns? number
+---@field images? table
+
+---@class Layercake.IsometricBlocksOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field blocks? table|Layercake.Value<table>
+---@field border_color? Layercake.StringValue
+---@field caption? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field columns? integer|Layercake.Value<integer>
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field rows? integer|Layercake.Value<integer>
+---@field selected? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.KanbanBoardOptions: Layercake.ComponentOptions
+---@field card_border? string
+---@field card_border_width? number
+---@field card_fill? string
+---@field card_gap? number
+---@field card_height? number
+---@field card_radius? number
+---@field column_border? string
+---@field column_border_width? number
+---@field column_fill? string
+---@field column_gap? number
+---@field columns? table
+
+---@class Layercake.KanbanBoardAnimateToOptions
+---@field at? number
+---@field columns? table
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+
+---@class Layercake.KanbanBoardState
+---@field columns? number|table
+
+---@class Layercake.KeycapOptions: Layercake.ComponentOptions
+---@field color? string
+---@field depth? number
+---@field fill? string
+---@field font_size? number
+---@field text? string
+
+---@class Layercake.LeaderboardOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field animate? Layercake.BooleanValue
+---@field ascending? Layercake.BooleanValue
+---@field avatars? boolean
+---@field bars? boolean
+---@field fill? Layercake.StringValue
+---@field items? (Layercake.NumberValue|Layercake.LeaderboardItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.LeaderboardItem)[]>
+---@field max? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field reorder_duration? Layercake.NumberValue
+---@field row_height? number
+
+---@class Layercake.LineChartOptions: Layercake.ComponentOptions
+---@field axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field axis_font_size? Layercake.NumberValue
+---@field axis_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field bar_styles? Layercake.ChartBarStyle[]|Layercake.Value<Layercake.ChartBarStyle[]>
+---@field color? string
+---@field colors? string[]|Layercake.Value<string[]>
+---@field decimal_separator? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field format? fun(value: number): string|number
+---@field gap? Layercake.NumberValue
+---@field group_separator? Layercake.StringValue
+---@field grouping? Layercake.BooleanValue
+---@field label? Layercake.StringValue
+---@field labels? boolean|string[]|Layercake.Value<boolean|string[]>
+---@field legend? Layercake.BooleanValue
+---@field line_width? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field number_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field padding? Layercake.NumberValue
+---@field percent? Layercake.BooleanValue
+---@field prefix? Layercake.StringValue
+---@field radius? Layercake.NumberValue
+---@field series? Layercake.ChartSeries[]|Layercake.Value<Layercake.ChartSeries[]>
+---@field show_points? Layercake.BooleanValue
+---@field show_values? Layercake.BooleanValue
+---@field style? 'clean'|'minimal'|'grid'|'vibrant'|Layercake.Value<'clean'|'minimal'|'grid'|'vibrant'>
+---@field suffix? Layercake.StringValue
+---@field value_axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field value_font_size? Layercake.NumberValue
+---@field values? Layercake.ChartValue[]|Layercake.Value<Layercake.ChartValue[]>
+
+---@class Layercake.LinkPreviewOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field domain? Layercake.StringValue
+---@field excerpt? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field loading? Layercake.BooleanValue
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field thumbnail? Layercake.ComponentSlotCallback
+---@field title? Layercake.StringValue
+
+---@class Layercake.LogViewOptions: Layercake.ComponentOptions
+---@field lines? table
+---@field row_height? number
+---@field scroll_offset? number
+---@field visible_rows? number
+
+---@class Layercake.LollipopChartOptions: Layercake.ComponentOptions
+---@field color? string
+---@field font_family? string
+---@field from_color? Layercake.StringValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field show_values? Layercake.BooleanValue
+---@field to_color? Layercake.StringValue
+
+---@class Layercake.LowerThirdOptions: Layercake.ComponentOptions
+---@field subtitle? string
+---@field title? string
+
+---@class Layercake.MagnifierOptions: Layercake.ComponentOptions
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field focus_x? number
+---@field focus_y? number
+---@field text? string
+---@field zoom? number
+
+---@class Layercake.MarimekkoChartOptions: Layercake.ComponentOptions
+---@field columns? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field progress? Layercake.NumberValue
+---@field segments? table|Layercake.Value<table>
+---@field selected_id? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.MathDerivationOptions: Layercake.ComponentOptions
+---@field active_id? Layercake.StringValue
+---@field animate? Layercake.BooleanValue
+---@field cancellation_color? Layercake.StringValue
+---@field color? string
+---@field font_family? string
+---@field font_size? integer
+---@field highlight_style? string|table|Layercake.Value<string|table>
+---@field note_font_size? integer|Layercake.Value<integer>
+---@field note_width? Layercake.NumberValue
+---@field number_width? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field row_height? Layercake.NumberValue
+---@field scroll_offset? Layercake.NumberValue
+---@field show_numbers? Layercake.BooleanValue
+---@field steps? table|Layercake.Value<table>
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.MathTransformOptions: Layercake.ComponentOptions
+---@field alignment? Layercake.StringValue
+---@field animate? Layercake.BooleanValue
+---@field color? Layercake.StringValue
+---@field display? Layercake.BooleanValue
+---@field duration? Layercake.NumberValue
+---@field easing? 'linear'|'ease_out'|'ease_in_out'|Layercake.Value<'linear'|'ease_out'|'ease_in_out'>
+---@field fit? Layercake.BooleanValue
+---@field font_family? string
+---@field font_size? number
+---@field path_capacity? integer|Layercake.Value<integer>
+---@field progress? Layercake.NumberValue
+---@field show_note? Layercake.BooleanValue
+---@field steps? table|Layercake.Value<table>
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.MeasurementOverlayOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field arrow_size? Layercake.NumberValue
+---@field arrows? Layercake.BooleanValue
+---@field color? Layercake.StringValue
+---@field extension_lines? Layercake.BooleanValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? integer
+---@field from? Layercake.MeasurementPoint|Layercake.Value<Layercake.MeasurementPoint>
+---@field kind? 'dimension'|'ruler'|'angle'
+---@field label? Layercake.StringValue
+---@field label_color? Layercake.StringValue
+---@field label_padding? Layercake.NumberValue
+---@field major_every? integer|Layercake.Value<integer>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field offset? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field reflex? Layercake.BooleanValue
+---@field stroke_width? Layercake.NumberValue
+---@field tick_count? integer
+---@field to? Layercake.MeasurementPoint|Layercake.Value<Layercake.MeasurementPoint>
+---@field units? Layercake.StringValue
+---@field vertex? Layercake.MeasurementPoint|Layercake.Value<Layercake.MeasurementPoint>
+---@field label_background_color? Layercake.StringValue
+---@field label_background_radius? Layercake.NumberValue
+
+---@class Layercake.MediaCarouselOptions: Layercake.ComponentOptions
+---@field card_height? number
+---@field card_width? number
+---@field depth? Layercake.NumberValue
+---@field fill? string
+---@field index? Layercake.NumberValue
+---@field items? (string|Layercake.CarouselItem)[]|Layercake.Value<(string|Layercake.CarouselItem)[]>
+---@field orientation? 'horizontal'|'vertical'|Layercake.Value<'horizontal'|'vertical'>
+---@field radius? Layercake.NumberValue
+---@field rotation_step? Layercake.NumberValue
+---@field show_captions? boolean
+---@field spacing? Layercake.NumberValue
+---@field style? 'carousel'|'deck'|Layercake.Value<'carousel'|'deck'>
+---@field visible_items? integer|Layercake.Value<integer>
+---@field wrap? Layercake.BooleanValue
+
+---@class Layercake.MediaFrameOptions: Layercake.ComponentOptions
+---@field caption? string
+---@field fill? string
+---@field kind? string
+---@field radius? number
+---@field src? string
+
+---@class Layercake.MediaPlayerOptions: Layercake.ComponentOptions
+---@field artwork_fill? string
+---@field kind? string
+---@field play_icon_duration? number
+---@field playing? boolean
+---@field progress? number
+---@field radius? number
+---@field show_play_icon? boolean
+---@field src? string
+
+---@class Layercake.MediaPlayerAnimateToOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field playing? boolean
+
+---@class Layercake.MediaPlayerIndicatePlayOptions
+---@field at? number
+---@field duration? number
+---@field fade_duration? number
+
+---@class Layercake.MediaPlayerState
+---@field elapsed? number
+---@field play_icon_duration? number
+---@field playing? boolean
+---@field progress? number
+
+---@class Layercake.MentionChipOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field avatar? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field handle? Layercake.StringValue
+---@field initials? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.BooleanValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field verified? Layercake.BooleanValue
+
+---@class Layercake.MenuOptions: Layercake.ComponentOptions
+---@field items? table
+---@field open_distance? number
+---@field open_path? table
+---@field row_height? number
+---@field selected? number
+---@field submenu_gap? number
+
+---@class Layercake.MenuAnimateOpenOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field open_path? integer[]
+---@field path? integer[]
+
+---@class Layercake.MenuState
+---@field open_path? integer[]
+---@field selected? number
+
+---@class Layercake.MetricCardOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field delta? Layercake.NumberValue
+---@field delta_decimals? Layercake.NumberValue
+---@field delta_suffix? string
+---@field max_points? Layercake.NumberValue
+---@field title? Layercake.StringValue
+---@field trend? table|Layercake.Value<table>
+---@field value? Layercake.NumberValue
+
+---@class Layercake.MindMapOptions: Layercake.ComponentOptions
+---@field collapsed? string[]
+---@field layout? string
+---@field nodes? table
+---@field root_fill? string
+
+---@class Layercake.MindMapCollapseOptions
+---@field collapsed? boolean
+
+---@class Layercake.NotificationCenterOptions: Layercake.ComponentOptions
+---@field items? table
+---@field title? string
+
+---@class Layercake.NumberDisplayOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field color? Layercake.StringValue
+---@field digit_width? number
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field max_characters? integer
+---@field min_digits? integer|Layercake.Value<integer>
+---@field style? 'count'|'rolling'
+---@field text_align? Layercake.TextAlignment|Layercake.Value<Layercake.TextAlignment>
+---@field value? Layercake.NumberValue
+
+---@class Layercake.NumberLineOptions: Layercake.ComponentOptions
+---@field animate? Layercake.BooleanValue
+---@field axis_color? Layercake.StringValue
+---@field axis_y? Layercake.NumberValue
+---@field background_color? Layercake.StringValue
+---@field decimals? Layercake.NumberValue
+---@field font_family? string
+---@field format_tick? function
+---@field intervals? table|Layercake.Value<table>
+---@field jumps? table|Layercake.Value<table>
+---@field label_padding? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field point_outline_color? Layercake.StringValue
+---@field point_outline_width? Layercake.NumberValue
+---@field points? table|Layercake.Value<table>
+---@field tick_count? integer|Layercake.Value<integer>
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.NumberedStepsOptions: Layercake.ComponentOptions
+---@field gap? number
+---@field items? table
+---@field line_height? number
+---@field marker_width? number
+---@field row_height? number
+
+---@class Layercake.OrganizationChartOptions: Layercake.ComponentOptions
+---@field animate? boolean
+---@field gap? number
+---@field level_gap? number
+---@field node_height? number
+---@field node_width? number
+---@field nodes? table
+---@field padding? number
+---@field partner_gap? number
+
+---@class Layercake.ParallelCoordinatesOptions: Layercake.ComponentOptions
+---@field axes? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field items? table|Layercake.Value<table>
+---@field label_width? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field show_labels? Layercake.BooleanValue
+
+---@class Layercake.PinnedCommentOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field author? Layercake.StringValue
+---@field avatar? function|string|Layercake.Value<function|string>
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field initials? Layercake.StringValue
+---@field liked? boolean
+---@field message? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field pin_id? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field reactions? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.PolarAreaChartOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field gap_angle? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field start_angle? Layercake.NumberValue
+
+---@class Layercake.PollResultsOptions: Layercake.ComponentOptions
+---@field options? table|Layercake.Value<table>
+---@field selected? Layercake.StringValue
+
+---@class Layercake.PopulationPyramidOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field items? table|Layercake.Value<table>
+---@field left_color? Layercake.StringValue
+---@field left_label? Layercake.StringValue
+---@field max? Layercake.NumberValue
+---@field right_color? Layercake.StringValue
+---@field right_label? Layercake.StringValue
+---@field selected_id? Layercake.ComponentID
+---@field show_values? Layercake.BooleanValue
+
+---@class Layercake.PostInsightsOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field caption? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field period? Layercake.StringValue
+---@field preview? function
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.PostingScheduleOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field timezone? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.PriceTagOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field currency? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field muted_color? Layercake.StringValue
+---@field old_price_cents? boolean|number|Layercake.Value<boolean|number>
+---@field paper_color? Layercake.StringValue
+---@field price_cents? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field surface_alt_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field tilt? Layercake.NumberValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.ProgressBarOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field bands? Layercake.MeterBand[]|Layercake.Value<Layercake.MeterBand[]>
+---@field color? Layercake.StringValue
+---@field fill? Layercake.StringValue
+---@field font_size? number
+---@field label? Layercake.StringValue
+---@field label_height? number
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field orientation? 'horizontal'|'vertical'
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field show_label? boolean
+---@field target? Layercake.NumberValue
+---@field target_color? Layercake.StringValue
+---@field text_align? 'left'|'center'|'right'
+---@field text_color? Layercake.StringValue
+---@field thickness? number
+---@field thresholds? Layercake.ValueThreshold[]|Layercake.Value<Layercake.ValueThreshold[]>
+---@field track_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.ProgressRingOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field bands? Layercake.MeterBand[]|Layercake.Value<Layercake.MeterBand[]>
+---@field color? Layercake.StringValue
+---@field fill? Layercake.StringValue
+---@field font_size? number
+---@field label? Layercake.StringValue
+---@field label_height? number
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field orientation? 'horizontal'|'vertical'
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field show_label? boolean
+---@field target? Layercake.NumberValue
+---@field target_color? Layercake.StringValue
+---@field text_align? 'left'|'center'|'right'
+---@field text_color? Layercake.StringValue
+---@field thickness? number
+---@field thresholds? Layercake.ValueThreshold[]|Layercake.Value<Layercake.ValueThreshold[]>
+---@field track_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.ProportionBarOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field colors? Layercake.StringValue[]|Layercake.Value<Layercake.StringValue[]>
+---@field font_size? number
+---@field gap? number
+---@field label_mode? 'value'|'name'|'percent'|Layercake.Value<'value'|'name'|'percent'>
+---@field labels? Layercake.BooleanValue
+---@field orientation? 'horizontal'|'vertical'
+---@field radius? Layercake.NumberValue
+---@field style? Layercake.StringValue
+---@field text_color? Layercake.StringValue
+---@field values? (Layercake.NumberValue|Layercake.DataItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.DataItem)[]>
+
+---@alias Layercake.QrErrorCorrection 'L'|'M'|'Q'|'H'
+
+---@class Layercake.QrCenterBounds
+---@field module_x integer
+---@field module_y integer
+---@field modules integer
+---@field x number
+---@field y number
+---@field width number
+---@field height number
+
+---@class Layercake.QrCodeResult
+---@field center_bounds? Layercake.QrCenterBounds
+---@field error_correction Layercake.QrErrorCorrection
+---@field module_size number
+---@field version integer
+
+---@class Layercake.QrCodeOptions: Layercake.ComponentOptions
+---@field background? string
+---@field border_color? string
+---@field border_radius? number
+---@field border_width? number
+---@field cell_border_color? string
+---@field cell_border_width? number
+---@field cell_gap? number
+---@field cell_image? string
+---@field cell_path? string
+---@field cell_rounding? number
+---@field cell_shape? 'square'|'rounded'|'circle'|'diamond'|'triangle'|'hexagon'|'star'|'image'|'path'
+---@field cell_viewbox? {x?: number, y?: number, width?: number, height?: number}
+---@field center_background? string
+---@field center_image? string
+---@field center_padding? number
+---@field center_radius? number
+---@field center_size? number
+---@field color? string
+---@field error_correction? Layercake.QrErrorCorrection
+---@field foreground? string
+---@field quiet_zone? number
+---@field rounding_mode? 'cell'|'continuous'
+---@field url? string
+---@field value? number|string
+
+---@class Layercake.QuadrantChartOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field points? table|Layercake.Value<table>
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field regions? table|Layercake.Value<table>
+---@field selected_id? Layercake.StringValue
+---@field show_labels? Layercake.BooleanValue
+---@field split_x? Layercake.NumberValue
+---@field split_y? Layercake.NumberValue
+---@field title? Layercake.StringValue
+---@field x_label? Layercake.StringValue
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_label? Layercake.StringValue
+---@field y_max? Layercake.NumberValue
+---@field y_min? Layercake.NumberValue
+
+---@class Layercake.QuestionStickerOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field author? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field prompt? Layercake.StringValue
+---@field response? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.QuizStickerOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field answers? table|Layercake.Value<table>
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field correct? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field explanation? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field question? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.QuoteCardOptions: Layercake.ComponentOptions
+---@field author? string
+---@field quote? string
+
+---@class Layercake.RadarChartOptions: Layercake.ComponentOptions
+---@field axes? table|Layercake.Value<table>
+---@field axis_color? Layercake.StringValue
+---@field fill_opacity? Layercake.NumberValue
+---@field grid_color? Layercake.StringValue
+---@field legend? Layercake.BooleanValue
+---@field line_width? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field rings? integer|Layercake.Value<integer>
+---@field selected_id? Layercake.ComponentID
+---@field series? table|Layercake.Value<table>
+---@field show_points? Layercake.BooleanValue
+
+---@class Layercake.RadialBarChartOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field inner_ratio? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field ring_gap? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field start_angle? Layercake.NumberValue
+---@field sweep_angle? Layercake.NumberValue
+---@field title? Layercake.StringValue
+---@field track_color? Layercake.StringValue
+
+---@class Layercake.RadioGroupOptions: Layercake.ComponentOptions
+---@field gap? number
+---@field items? table
+---@field label_gap? number
+---@field marker_size? number
+---@field row_height? number
+---@field selected? number
+
+---@class Layercake.RadioGroupAnimateToOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field from? number
+---@field selected? number
+
+---@class Layercake.RadioGroupState
+---@field from? number
+---@field progress? number
+---@field selected? number
+
+---@class Layercake.RatingOptions: Layercake.ComponentOptions
+---@field color? string
+---@field count? number
+---@field icon_width? number
+---@field value? number
+
+---@class Layercake.ReactionBurstOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field colors? table|Layercake.Value<table>
+---@field count? integer|Layercake.Value<integer>
+---@field duration? Layercake.NumberValue
+---@field icons? table|Layercake.Value<table>
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field seed? integer|Layercake.Value<integer>
+---@field size? Layercake.NumberValue
+---@field spread? Layercake.NumberValue
+---@field surface_color? Layercake.StringValue
+---@field time? Layercake.NumberValue
+
+---@class Layercake.RequestResponseOptions: Layercake.ComponentOptions
+---@field body? string
+---@field language? string
+---@field loading_text? string
+---@field method? string
+---@field phase? string
+---@field prettify_json? boolean
+---@field prettify_request? boolean
+---@field prettify_response? boolean
+---@field request_body? table
+---@field request_body_height? number
+---@field request_font_size? number
+---@field request_headers? table
+---@field request_language? string
+---@field response_body? table
+---@field response_font_size? number
+---@field response_headers? table
+---@field status? string
+---@field url? string
+
+---@class Layercake.RequestResponseAnimateOptions
+---@field at? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field loading_duration? number
+---@field reveal_duration? number
+---@field send_duration? number
+
+---@class Layercake.RequestResponseState
+---@field phase? string
+
+---@class Layercake.ReshareCardOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field author? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field commentary? Layercake.StringValue
+---@field context? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field media? Layercake.ComponentSlotCallback
+---@field muted_color? Layercake.StringValue
+---@field quoted_author? Layercake.StringValue
+---@field quoted_text? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.ResultListOptions: Layercake.ComponentOptions
+---@field fill? string
+---@field items? table
+---@field row_height? number
+---@field scroll_offset? number
+---@field selected? number
+---@field visible_rows? number
+
+---@class Layercake.ResultListAnimateToOptions
+---@field selected? number
+
+---@class Layercake.ResultListState
+---@field from? number
+---@field progress? number
+---@field scroll_offset? number
+---@field selected? number
+
+---@class Layercake.ReviewSummaryOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field counts? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field surface_alt_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.SankeyOptions: Layercake.ComponentOptions
+---@field link_opacity? Layercake.NumberValue
+---@field links? table|Layercake.Value<table>
+---@field node_gap? Layercake.NumberValue
+---@field node_width? Layercake.NumberValue
+---@field nodes? table|Layercake.Value<table>
+---@field padding? Layercake.NumberValue
+---@field show_values? Layercake.BooleanValue
+
+---@class Layercake.ScatterPlotOptions: Layercake.ComponentOptions
+---@field axis_color? Layercake.StringValue
+---@field axis_decimals? integer|Layercake.Value<integer>
+---@field bubble? Layercake.BooleanValue
+---@field grid? boolean
+---@field grid_color? Layercake.StringValue
+---@field padding_bottom? number
+---@field padding_left? number
+---@field padding_right? number
+---@field padding_top? number
+---@field points? Layercake.ScatterPoint[]|Layercake.Value<Layercake.ScatterPoint[]>
+---@field show_labels? Layercake.BooleanValue
+---@field size_range? Layercake.NumericRange|Layercake.Value<Layercake.NumericRange>
+---@field trail_duration? Layercake.NumberValue
+---@field trail_samples? integer
+---@field trail_width? Layercake.NumberValue
+---@field value_max? Layercake.NumberValue
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_max? Layercake.NumberValue
+---@field y_min? Layercake.NumberValue
+---@field colors? Layercake.StringValue[]|Layercake.Value<Layercake.StringValue[]>
+
+---@class Layercake.ScoreboardOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field clock? number
+---@field period? Layercake.StringValue
+---@field teams? table|Layercake.Value<table>
+
+---@class Layercake.ScrambleTextOptions: Layercake.ComponentOptions
+---@field alphabet? Layercake.StringValue
+---@field caret_width? Layercake.NumberValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_stretch? integer|Layercake.Value<integer>
+---@field font_style? Layercake.StringValue
+---@field font_weight? integer
+---@field letter_spacing? Layercake.NumberValue
+---@field line_height? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field rate? Layercake.NumberValue
+---@field scramble_color? Layercake.StringValue
+---@field scroll_x? Layercake.NumberValue
+---@field scroll_y? Layercake.NumberValue
+---@field seed? Layercake.NumberValue
+---@field text? Layercake.StringValue
+---@field text_align? Layercake.StringValue
+---@field time_offset? Layercake.NumberValue
+---@field vertical_align? Layercake.StringValue
+---@field wrap? Layercake.StringValue
+
+---@class Layercake.SearchFieldOptions: Layercake.TextFieldOptions
+---@field icon_gap? number
+---@field icon_size? number
+
+---@class Layercake.SegmentedDisplayOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field digits? integer|Layercake.Value<integer>
+---@field inactive_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.SelectionBoxOptions: Layercake.ComponentOptions
+---@field clip? boolean
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field cursor? string
+
+---@class Layercake.SelectionBoxAnimateToOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field height? number
+---@field width? number
+
+---@class Layercake.SelectionBoxState
+---@field height? number
+---@field width? number
+
+---@class Layercake.SequenceDiagramOptions: Layercake.ComponentOptions
+---@field activation_fill? Layercake.StringValue
+---@field activation_width? Layercake.NumberValue
+---@field activations? table|Layercake.Value<table>
+---@field animate? Layercake.BooleanValue
+---@field arrow_size? Layercake.NumberValue
+---@field draw_duration? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field header_height? Layercake.NumberValue
+---@field label_fade_duration? Layercake.NumberValue
+---@field lifeline_color? Layercake.StringValue
+---@field lifeline_dash? Layercake.StringValue
+---@field line_width? Layercake.NumberValue
+---@field loops? table|Layercake.Value<table>
+---@field messages? table|Layercake.Value<table>
+---@field note_fill? Layercake.StringValue
+---@field notes? table|Layercake.Value<table>
+---@field numbered? boolean
+---@field padding? Layercake.NumberValue
+---@field participant_fill? Layercake.StringValue
+---@field participant_width? Layercake.NumberValue
+---@field participants? table|Layercake.Value<table>
+---@field return_dash? Layercake.StringValue
+---@field row_height? Layercake.NumberValue
+---@field scroll_offset? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field selection_color? Layercake.StringValue
+---@field self_height? Layercake.NumberValue
+---@field self_width? Layercake.NumberValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.SettingsListOptions: Layercake.ComponentOptions
+---@field items? table
+---@field row_height? number
+
+---@class Layercake.SettingsPanelOptions: Layercake.ComponentOptions
+---@field items? table
+
+---@class Layercake.ShortVideoOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field caption? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field comments? integer|Layercake.Value<integer>
+---@field content? Layercake.ComponentSlotCallback
+---@field creator? Layercake.StringValue
+---@field duration? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field likes? integer|Layercake.Value<integer>
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field shares? integer|Layercake.Value<integer>
+---@field surface_color? Layercake.StringValue
+---@field time? Layercake.NumberValue
+
+---@class Layercake.ShortcutOptions: Layercake.ComponentOptions
+---@field keys? table
+
+---@class Layercake.SidebarOptions: Layercake.ComponentOptions
+---@field items? table
+---@field selected? number
+---@field title? string
+
+---@class Layercake.SkeletonOptions: Layercake.ComponentOptions
+---@field blocks? table
+---@field fill? string
+---@field shimmer? boolean
+---@field shimmer_duration? number
+---@field shimmer_gradient? string
+---@field shimmer_width? number
+---@field stage? Layercake.Node
+
+---@class Layercake.SkeletonAnimateOptions
+---@field at? number
+---@field duration? number
+---@field loops? number
+
+---@class Layercake.SkeletonState
+---@field shimmer_progress? number
+---@field shimmer_x? number
+
+---@class Layercake.SkeletonGroupOptions: Layercake.ComponentOptions
+---@field items? Layercake.SkeletonOptions[]
+---@field shimmer_duration? number
+---@field shimmer_width? number
+---@field stage? Layercake.Node
+
+---@class Layercake.SkeletonGroupAnimateOptions
+---@field at? number
+---@field duration? number
+
+---@class Layercake.SkeletonGroupState
+---@field shimmer_progress? number
+
+---@class Layercake.SliderOptions: Layercake.ComponentOptions
+---@field max? number
+---@field min? number
+---@field thumb_size? number
+---@field value? number
+---@field values? table
+
+---@class Layercake.SliderState
+---@field value? number
+---@field values? table
+
+---@class Layercake.SlopeChartOptions: Layercake.ComponentOptions
+---@field end_label? Layercake.StringValue
+---@field font_family? string
+---@field items? table|Layercake.Value<table>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field show_values? Layercake.BooleanValue
+---@field start_label? Layercake.StringValue
+
+---@class Layercake.SocialLinkHubOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field avatar? Layercake.StringValue
+---@field bio? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field handle? Layercake.StringValue
+---@field initials? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.SocialPostOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field author? Layercake.StringValue
+---@field avatar_src? Layercake.StringValue
+---@field background_color? Layercake.StringValue
+---@field body? Layercake.StringValue
+---@field body_scroll? number
+---@field color? Layercake.StringValue
+---@field comments? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? integer
+---@field handle? Layercake.StringValue
+---@field initials? Layercake.StringValue
+---@field likes? Layercake.NumberValue
+---@field media? boolean|table|Layercake.Value<boolean|table>
+---@field media_height? Layercake.NumberValue
+---@field shares? number
+
+---@class Layercake.SocialProfileOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field avatar? function|string|Layercake.Value<function|string>
+---@field bio? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field cover? function
+---@field follow_state? 'not_following'|'following'|'requested'
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field handle? Layercake.StringValue
+---@field initials? Layercake.StringValue
+---@field muted_color? Layercake.StringValue
+---@field reveal? number
+---@field secondary_color? Layercake.StringValue
+---@field stats? table|Layercake.Value<table>
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.SparklineOptions: Layercake.ComponentOptions
+---@field axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field axis_font_size? Layercake.NumberValue
+---@field axis_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field bar_styles? Layercake.ChartBarStyle[]|Layercake.Value<Layercake.ChartBarStyle[]>
+---@field color? Layercake.StringValue
+---@field colors? string[]|Layercake.Value<string[]>
+---@field decimal_separator? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field format? fun(value: number): string|number
+---@field gap? Layercake.NumberValue
+---@field group_separator? Layercake.StringValue
+---@field grouping? Layercake.BooleanValue
+---@field label? Layercake.StringValue
+---@field labels? boolean|string[]|Layercake.Value<boolean|string[]>
+---@field legend? boolean
+---@field line_width? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field number_format? Layercake.NumberFormatOptions|Layercake.Value<Layercake.NumberFormatOptions>
+---@field padding? Layercake.NumberValue
+---@field percent? Layercake.BooleanValue
+---@field prefix? Layercake.StringValue
+---@field radius? Layercake.NumberValue
+---@field series? Layercake.ChartSeries[]|Layercake.Value<Layercake.ChartSeries[]>
+---@field show_points? Layercake.BooleanValue
+---@field show_values? Layercake.BooleanValue
+---@field style? 'clean'|'minimal'|'grid'|'vibrant'|Layercake.Value<'clean'|'minimal'|'grid'|'vibrant'>
+---@field suffix? Layercake.StringValue
+---@field value_axis? 'both'|'left'|'right'|Layercake.Value<'both'|'left'|'right'>
+---@field value_font_size? Layercake.NumberValue
+---@field values? Layercake.ChartValue[]|Layercake.Value<Layercake.ChartValue[]>
+
+---@class Layercake.SpinnerOptions: Layercake.ComponentOptions
+---@field color? string
+---@field phase? number
+---@field thickness? number
+---@field track_color? string
+
+---@class Layercake.SpinnerState
+---@field phase? number
+
+---@class Layercake.SplitFlapBoardOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field caption? Layercake.StringValue
+---@field caption_font_size? Layercake.NumberValue
+---@field caption_height? Layercake.NumberValue
+---@field cell_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field columns? integer|Layercake.Value<integer>
+---@field duration? Layercake.NumberValue
+---@field flap_thickness? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field from? Layercake.StringValue
+---@field gap? Layercake.NumberValue
+---@field hinge_color? Layercake.StringValue
+---@field padding? Layercake.NumberValue
+---@field perspective? Layercake.NumberValue
+---@field pin_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field rows? integer|Layercake.Value<integer>
+---@field shadow_strength? Layercake.NumberValue
+---@field stagger? Layercake.NumberValue
+---@field start? Layercake.NumberValue
+---@field to? number|string|Layercake.Value<number|string>
+
+---@class Layercake.SplitPaneOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field fraction? number
+---@field left? fun(container: Layercake.Group)
+---@field right? fun(container: Layercake.Group)
+
+---@class Layercake.SpotlightOptions: Layercake.ComponentOptions
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field focus_height? number
+---@field focus_label? string
+---@field focus_width? number
+---@field focus_x? number
+---@field focus_y? number
+---@field outline_color? string
+---@field outline_width? number
+---@field radius? number
+---@field shade? string
+
+---@class Layercake.SpreadsheetOptions: Layercake.ComponentOptions
+---@field active_header_fill? string
+---@field badge_font_size? number
+---@field column_widths? table
+---@field columns? table
+---@field fill? string
+---@field font_size? number
+---@field formula? string
+---@field formula_fill? string
+---@field formula_gradient? string
+---@field formula_height? number
+---@field grid_color? string
+---@field gutter_fill? string
+---@field gutter_width? number
+---@field header_font_size? number
+---@field heading_fill? string
+---@field input_fill? string
+---@field letters_fill? string
+---@field letters_height? number
+---@field radius? number
+---@field range? table
+---@field range_fill? string
+---@field row_height? number
+---@field rows? table
+---@field selected? table
+---@field selection_color? string
+---@field surface_gradient? string
+---@field visible_rows? number
+
+---@class Layercake.SpreadsheetState
+---@field formula? string
+---@field range? table
+---@field selected? table
+
+---@class Layercake.StackedAreaChartOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field max? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field series? table|Layercake.Value<table>
+---@field title? Layercake.StringValue
+---@field x_label? Layercake.StringValue
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_label? Layercake.StringValue
+
+---@class Layercake.StepPathOptions: Layercake.ComponentOptions
+---@field line_color? string
+---@field line_width? number
+---@field steps? table
+
+---@class Layercake.StoryHighlightsOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field empty_text? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.StoryPollOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field answers? table|Layercake.Value<table>
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field question? Layercake.StringValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field selected? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+
+---@class Layercake.StorySequenceOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field author? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field handle? Layercake.StringValue
+---@field initials? Layercake.StringValue
+---@field loop? Layercake.BooleanValue
+---@field muted_color? Layercake.StringValue
+---@field secondary_color? Layercake.StringValue
+---@field stories? table|Layercake.Value<table>
+---@field surface_color? Layercake.StringValue
+---@field time? Layercake.NumberValue
+
+---@class Layercake.StreamGoalOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field complete_label? Layercake.StringValue
+---@field current? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? number
+---@field label? Layercake.StringValue
+---@field milestones? table|Layercake.Value<table>
+---@field muted_color? Layercake.StringValue
+---@field progress? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field target? integer|Layercake.Value<integer>
+---@field unit? Layercake.StringValue
+
+---@class Layercake.StreamgraphOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field max? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field series? table|Layercake.Value<table>
+---@field x_max? Layercake.NumberValue
+---@field x_min? Layercake.NumberValue
+---@field y_max? Layercake.NumberValue
+---@field y_min? Layercake.NumberValue
+
+---@class Layercake.SunburstChartOptions: Layercake.ComponentOptions
+---@field angle_gap? Layercake.NumberValue
+---@field center_label? Layercake.StringValue
+---@field center_x? Layercake.NumberValue
+---@field center_y? Layercake.NumberValue
+---@field dim_opacity? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field inner_radius? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field label_color? Layercake.StringValue
+---@field max_label_width? Layercake.NumberValue
+---@field min_label_angle? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field ring_gap? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field selection_color? Layercake.StringValue
+---@field show_center? Layercake.BooleanValue
+---@field show_labels? Layercake.BooleanValue
+---@field show_values? Layercake.BooleanValue
+---@field start_angle? Layercake.NumberValue
+---@field value_font_size? integer|Layercake.Value<integer>
+
+---@class Layercake.SurfaceOptions: Layercake.ComponentOptions, Layercake.ContentSlots
+---@field content? fun(parent: Layercake.Group, options: table)
+---@field fill? string
+---@field radius? number
+---@field stroke? string
+---@field stroke_width? number
+
+---@class Layercake.SwimlaneDiagramOptions: Layercake.ComponentOptions
+---@field active_id? Layercake.ComponentID
+---@field active_lane? Layercake.ComponentID
+---@field alternate_lane_fill? Layercake.StringValue
+---@field animate? Layercake.BooleanValue
+---@field arrow_size? Layercake.NumberValue
+---@field columns? integer|Layercake.Value<integer>
+---@field draw_duration? Layercake.NumberValue
+---@field edge_font_size? integer|Layercake.Value<integer>
+---@field edges? table|Layercake.Value<table>
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field label_fade_duration? Layercake.NumberValue
+---@field lane_fill? Layercake.StringValue
+---@field lane_font_size? integer|Layercake.Value<integer>
+---@field lane_header_size? Layercake.NumberValue
+---@field lanes? table|Layercake.Value<table>
+---@field line_width? Layercake.NumberValue
+---@field node_height? Layercake.NumberValue
+---@field node_width? Layercake.NumberValue
+---@field nodes? table|Layercake.Value<table>
+---@field orientation? 'horizontal'|'vertical'|Layercake.Value<'horizontal'|'vertical'>
+---@field radius? Layercake.NumberValue
+---@field selection_color? Layercake.StringValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.SwitchOptions: Layercake.ComponentOptions
+---@field checked? boolean
+
+---@class Layercake.SwitchAnimateToOptions
+---@field checked? boolean
+
+---@class Layercake.SwitchState
+---@field checked? boolean
+---@field progress? number
+
+---@class Layercake.TabsOptions: Layercake.ComponentOptions
+---@field items? table
+---@field selected? number
+---@field variant? string
+
+---@class Layercake.TargetMeterOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field bands? Layercake.MeterBand[]|Layercake.Value<Layercake.MeterBand[]>
+---@field color? Layercake.StringValue
+---@field fill? Layercake.StringValue
+---@field font_size? number
+---@field label? Layercake.StringValue
+---@field label_height? number
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field orientation? 'horizontal'|'vertical'
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field shape? 'bar'|'ring'|'gauge'
+---@field show_label? boolean
+---@field target? Layercake.NumberValue
+---@field target_color? Layercake.StringValue
+---@field text_align? 'left'|'center'|'right'
+---@field text_color? Layercake.StringValue
+---@field thickness? number
+---@field thresholds? Layercake.ValueThreshold[]|Layercake.Value<Layercake.ValueThreshold[]>
+---@field track_color? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.TerminalOptions: Layercake.ComponentOptions
+---@field command? string
+---@field lines? table
+---@field prompt? string
+---@field radius? number
+---@field title? string
+
+---@class Layercake.TernaryPlotOptions: Layercake.ComponentOptions
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? number
+---@field grid_steps? integer|Layercake.Value<integer>
+---@field points? table|Layercake.Value<table>
+---@field progress? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field selected_id? Layercake.ComponentID
+---@field show_labels? Layercake.BooleanValue
+---@field vertices? table[]
+
+---@class Layercake.TestimonialCardOptions: Layercake.ComponentOptions
+---@field author? string
+---@field quote? string
+---@field role? string
+
+---@class Layercake.TextAreaOptions: Layercake.ComponentOptions
+---@field placeholder? string
+---@field value? string|number
+
+---@class Layercake.TextCylinderOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field depth_opacity? Layercake.NumberValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_stretch? integer|Layercake.Value<integer>
+---@field font_style? Layercake.StringValue
+---@field font_weight? integer
+---@field gap? Layercake.NumberValue
+---@field letter_spacing? Layercake.NumberValue
+---@field line_gap? Layercake.NumberValue
+---@field lines? table|Layercake.Value<table>
+---@field min_font_size? integer|Layercake.Value<integer>
+---@field padding? Layercake.NumberValue
+---@field perspective? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field repeat_count? integer|Layercake.Value<integer>
+
+---@class Layercake.TextFieldOptions: Layercake.ComponentOptions
+---@field caret? number
+---@field fill? string
+---@field focused? boolean
+---@field font_size? number
+---@field padding? number
+---@field placeholder? string
+---@field radius? number
+---@field value? string
+
+---@class Layercake.TextFieldState
+---@field caret? integer
+---@field focused? boolean
+---@field value? number|string
+
+---@class Layercake.TextHighlighterOptions: Layercake.ComponentOptions
+---@field caret_width? Layercake.NumberValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_stretch? integer|Layercake.Value<integer>
+---@field font_style? Layercake.StringValue
+---@field font_weight? integer
+---@field highlight_color? Layercake.StringValue
+---@field highlight_height? Layercake.NumberValue
+---@field highlight_offset? Layercake.NumberValue
+---@field highlight_opacity? Layercake.NumberValue
+---@field highlight_padding_x? Layercake.NumberValue
+---@field highlight_radius? Layercake.NumberValue
+---@field letter_spacing? Layercake.NumberValue
+---@field line_height? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field ranges? table|Layercake.Value<table>
+---@field scroll_x? Layercake.NumberValue
+---@field scroll_y? Layercake.NumberValue
+---@field text? Layercake.StringValue
+---@field text_align? Layercake.StringValue
+---@field vertical_align? Layercake.StringValue
+---@field wrap? Layercake.StringValue
+
+---@alias Layercake.TextOnPathAlignment 'start'|'center'|'end'
+
+---@class Layercake.TextOnPathState
+---@field align? Layercake.TextOnPathAlignment|Layercake.Value<Layercake.TextOnPathAlignment>
+---@field color? Layercake.StringValue
+---@field normal_offset? Layercake.NumberValue
+---@field offset? Layercake.NumberValue
+---@field spacing? Layercake.NumberValue
+
+---@class Layercake.TextOnPathOptions: Layercake.ComponentOptions, Layercake.TextOnPathState
+---@field cx? number
+---@field cy? number
+---@field font_family? string
+---@field font_size? number
+---@field font_stretch? Layercake.NumberValue
+---@field font_style? Layercake.StringValue
+---@field font_weight? number
+---@field overflow? 'wrap'|'hide'|'error'
+---@field path? Layercake.PathGeometry
+---@field path_color? string
+---@field path_width? number
+---@field preset? 'circle'
+---@field radius? number
+---@field show_path? boolean
+---@field start_angle? number
+---@field text string
+
+---@class Layercake.TextSelectionOptions: Layercake.ComponentOptions
+---@field color? string
+---@field fill? string
+---@field finish? number
+---@field font_size? number
+---@field input? boolean
+---@field selection_fill? string
+---@field start? number
+---@field stroke? string
+---@field text? string
+---@field value? number|string
+
+---@class Layercake.TextSelectionAnimateToOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field finish? number
+
+---@class Layercake.TextSelectionState
+---@field finish? number
+---@field start? number
+---@field value? number|string
+
+---@class Layercake.ThermometerOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field unit? Layercake.StringValue
+---@field value? Layercake.NumberValue
+
+---@class Layercake.ThreadPostOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field active? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field font_weight? number
+---@field muted_color? Layercake.StringValue
+---@field posts? table|Layercake.Value<table>
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.TickerStripOptions: Layercake.ComponentOptions
+---@field background_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field direction? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_weight? integer
+---@field gap? Layercake.NumberValue
+---@field icon_gap? Layercake.NumberValue
+---@field icon_size? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field max_copies? integer|Layercake.Value<integer>
+---@field offset? Layercake.NumberValue
+---@field speed? Layercake.NumberValue
+---@field time? Layercake.NumberValue
+---@field time_offset? Layercake.NumberValue
+
+---@class Layercake.TimeDisplayOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field complete_color? Layercake.StringValue
+---@field complete_text? Layercake.StringValue
+---@field decimal_separator? Layercake.StringValue
+---@field decimals? integer|Layercake.Value<integer>
+---@field font_family? string
+---@field font_size? number
+---@field from? number
+---@field leading_zeros? Layercake.BooleanValue
+---@field mode? 'elapsed'|'countdown'|'clock'
+---@field prefix? Layercake.StringValue
+---@field separator? Layercake.StringValue
+---@field start? number
+---@field suffix? Layercake.StringValue
+---@field text_align? 'left'|'center'|'right'
+---@field units? Layercake.TimerUnit[]|Layercake.Value<Layercake.TimerUnit[]>
+---@field value? Layercake.NumberValue
+
+---@class Layercake.TimelineOptions: Layercake.ComponentOptions
+---@field events? table
+---@field line_color? string
+---@field line_width? number
+
+---@class Layercake.TitleBlockOptions: Layercake.ComponentOptions
+---@field eyebrow? string
+---@field eyebrow_size? number
+---@field gap? number
+---@field subtitle? string
+---@field subtitle_line_height? number
+---@field subtitle_size? number
+---@field title? string
+---@field title_height? number
+---@field title_line_height? number
+---@field title_size? number
+
+---@class Layercake.ToastOptions: Layercake.ComponentOptions
+---@field kind? string
+---@field message? string
+---@field title? string
+
+---@class Layercake.ToolbarOptions: Layercake.ComponentOptions
+---@field items? table
+
+---@class Layercake.TooltipOptions: Layercake.ComponentOptions
+---@field text? string
+
+---@class Layercake.TouchIndicatorOptions: Layercake.ComponentOptions
+---@field color? string
+---@field kind? string
+
+---@class Layercake.TournamentBracketOptions: Layercake.ComponentOptions
+---@field accent? string
+---@field entrants? table
+---@field gap? number
+---@field match_height? number
+---@field match_width? number
+---@field results? table
+---@field round_gap? number
+
+---@class Layercake.TournamentBracketAdvanceOptions
+---@field at? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field scores? table
+---@field winner? string
+
+---@class Layercake.TreeDiagramOptions: Layercake.ComponentOptions
+---@field animate? boolean
+---@field node_height? number
+---@field node_width? number
+---@field nodes? table
+---@field row_gap? number
+
+---@class Layercake.TreeDiagramAnimateOptions
+---@field animate? boolean
+---@field at? number
+---@field connector_duration? number
+---@field duration? number
+---@field easing? 'linear'|'ease_out'|'ease_in_out'
+---@field level_gap? number
+
+---@class Layercake.TreemapOptions: Layercake.ComponentOptions
+---@field gap? Layercake.NumberValue
+---@field header_height? Layercake.NumberValue
+---@field items? table|Layercake.Value<table>
+---@field padding? Layercake.NumberValue
+---@field selected_id? Layercake.StringValue
+---@field selection_color? Layercake.StringValue
+---@field show_values? Layercake.BooleanValue
+
+---@class Layercake.TypewriterTextOptions: Layercake.ComponentOptions
+---@field auto_scroll? boolean
+---@field blink? Layercake.BooleanValue
+---@field blink_duty? Layercake.NumberValue
+---@field blink_offset? Layercake.NumberValue
+---@field blink_period? Layercake.NumberValue
+---@field caret_color? Layercake.StringValue
+---@field caret_width? Layercake.NumberValue
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? integer
+---@field font_stretch? integer|Layercake.Value<integer>
+---@field font_style? Layercake.StringValue
+---@field font_weight? integer
+---@field letter_spacing? Layercake.NumberValue
+---@field line_height? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field scroll_x? Layercake.NumberValue
+---@field scroll_y? Layercake.NumberValue
+---@field show_caret? Layercake.BooleanValue
+---@field text? Layercake.StringValue
+---@field text_align? Layercake.StringValue
+---@field vertical_align? Layercake.StringValue
+---@field wrap? Layercake.StringValue
+
+---@class Layercake.UnitGridOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field columns? integer
+---@field content? fun(parent: Layercake.Group|Layercake.Clip, info: Layercake.UnitGridContent)
+---@field count? integer
+---@field fill_direction? 'horizontal'|'vertical'
+---@field gap? number
+---@field icon? Layercake.StringValue
+---@field inactive_color? Layercake.StringValue
+---@field inactive_opacity? Layercake.NumberValue
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field progress? Layercake.NumberValue
+---@field rows? integer
+---@field src? Layercake.StringValue
+---@field unit_size? number
+---@field value? Layercake.NumberValue
+
+---@class Layercake.VennDiagramOptions: Layercake.ComponentOptions
+---@field highlight? table|Layercake.Value<table>
+---@field highlight_color? Layercake.StringValue
+---@field highlight_opacity? Layercake.NumberValue
+---@field intersection_opacity? Layercake.NumberValue
+---@field intersections? table|Layercake.Value<table>
+---@field line_width? Layercake.NumberValue
+---@field radius? Layercake.NumberValue
+---@field set_opacity? Layercake.NumberValue
+---@field sets? table|Layercake.Value<table>
+
+---@class Layercake.VideoRetentionOptions: Layercake.ComponentOptions
+---@field accent? Layercake.StringValue
+---@field border_color? Layercake.StringValue
+---@field color? Layercake.StringValue
+---@field error_color? Layercake.StringValue
+---@field font_family? string
+---@field font_size? number
+---@field muted_color? Layercake.StringValue
+---@field playhead? Layercake.NumberValue
+---@field reveal? Layercake.NumberValue
+---@field secondary_color? Layercake.StringValue
+---@field success_color? Layercake.StringValue
+---@field surface_color? Layercake.StringValue
+---@field title? Layercake.StringValue
+
+---@class Layercake.WaterfallChartOptions: Layercake.ComponentOptions, Layercake.ComponentNumberFormatting
+---@field axis_color? Layercake.StringValue
+---@field axis_decimals? integer|Layercake.Value<integer>
+---@field connector_color? Layercake.StringValue
+---@field gap? Layercake.NumberValue
+---@field grid? boolean
+---@field grid_color? Layercake.StringValue
+---@field items? (Layercake.NumberValue|Layercake.WaterfallItem)[]|Layercake.Value<(Layercake.NumberValue|Layercake.WaterfallItem)[]>
+---@field max? Layercake.NumberValue
+---@field min? Layercake.NumberValue
+---@field negative_color? Layercake.StringValue
+---@field padding_bottom? number
+---@field padding_left? number
+---@field padding_right? number
+---@field padding_top? number
+---@field positive_color? Layercake.StringValue
+---@field show_values? boolean
+---@field start_value? Layercake.NumberValue
+---@field total_color? Layercake.StringValue
+
+---@class Layercake.WordCloudWord
+---@field id string
+---@field text string
+---@field weight? Layercake.NumberValue
+---@field max_weight? number
+---@field color? Layercake.StringValue
+
+---@class Layercake.WordCloudShape
+---@field group fun(self: Layercake.WordCloudShape, options?: Layercake.GroupOptions): Layercake.WordCloudShape
+---@field ellipse fun(self: Layercake.WordCloudShape, options: Layercake.EllipseOptions)
+---@field rectangle fun(self: Layercake.WordCloudShape, options: Layercake.RectangleOptions)
+---@field path fun(self: Layercake.WordCloudShape, options: Layercake.PathOptions)
+
+---@class Layercake.WordCloudOptions: Layercake.ComponentOptions
+---@field color? Layercake.StringValue
+---@field font_family? string
+---@field font_stretch? Layercake.NumberValue
+---@field font_style? Layercake.StringValue
+---@field font_weight? number
+---@field max_font_size? Layercake.NumberValue
+---@field max_weight? Layercake.NumberValue
+---@field min_font_size? Layercake.NumberValue
+---@field padding? Layercake.NumberValue
+---@field shape? 'grid'|'cloud'|'ellipse'|Layercake.PathGeometry
+---@field shape_children? fun(shape: Layercake.WordCloudShape)
+---@field words? Layercake.WordCloudWord[]|Layercake.Value<Layercake.WordCloudWord[]>

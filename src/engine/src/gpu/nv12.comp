@@ -1,0 +1,39 @@
+#version 450
+
+// Each invocation emits two four-byte Y words and one interleaved UV word.
+// Packing complete words keeps neighboring invocations independent. Rows are
+// padded to a multiple of four bytes in the scratch buffer only.
+layout(local_size_x = 16, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D rgba;
+layout(binding = 1, std430) buffer Packed { uint words[]; };
+
+// Input is already transfer-encoded. Map nonlinear RGB to limited-range
+// BT.709 Y'CbCr, with one chroma sample per 2x2 block.
+const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+
+vec2 chroma(vec3 rgb) {
+    vec2 delta = rgb.br - vec2(dot(rgb, luma));
+    return vec2(128.0 / 255.0) + delta * vec2(112.0 / (255.0 * 0.9278),
+                                              112.0 / (255.0 * 0.7874));
+}
+
+void main() {
+    ivec2 dimensions = textureSize(rgba, 0);
+    ivec2 xy = ivec2(gl_GlobalInvocationID.xy) * ivec2(4, 2);
+    if (any(greaterThanEqual(xy, dimensions))) return;
+
+    int pitch = (dimensions.x + 3) / 4;
+    vec3 sums[2] = vec3[2](vec3(0.0), vec3(0.0));
+    for (int j = 0; j < 2; ++j) {
+        vec4 row;
+        for (int i = 0; i < 4; ++i) {
+            ivec2 coord = min(xy + ivec2(i, j), dimensions - 1);
+            vec3 rgb = texelFetch(rgba, coord, 0).rgb;
+            sums[i / 2] += rgb;
+            row[i] = (16.0 + 219.0 * dot(rgb, luma)) / 255.0;
+        }
+        words[(xy.y + j) * pitch + xy.x / 4] = packUnorm4x8(row);
+    }
+    vec4 uv = vec4(chroma(sums[0] * 0.25), chroma(sums[1] * 0.25));
+    words[(dimensions.y + xy.y / 2) * pitch + xy.x / 4] = packUnorm4x8(uv);
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Layercake",
+  "words": ["Layercake"],
+  "files": ["%.motion%.lua"],
+  "settings": {
+    "Lua.runtime.version": "Lua 5.4",
+    "Lua.completion.maxSuggestCount": 512
+  }
+}

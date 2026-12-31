@@ -1,0 +1,18 @@
+#version 440
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params { vec4 dimensions; } u;
+layout(binding=1) uniform sampler2D source;
+layout(std430,binding=2) buffer Bounds { uint minX; uint minY; uint maxX; uint maxY; } bounds;
+shared uint loX,loY,hiX,hiY;
+void main() {
+    if(gl_LocalInvocationIndex==0u){loX=uint(u.dimensions.z);loY=uint(u.dimensions.w);hiX=0u;hiY=0u;}
+    barrier();
+    uvec2 at=gl_GlobalInvocationID.xy;
+    if(all(lessThan(at,uvec2(u.dimensions.zw))) && texelFetch(source,ivec2(at),0).a>0.) {
+        atomicMin(loX,at.x);atomicMin(loY,at.y);atomicMax(hiX,at.x);atomicMax(hiY,at.y);
+    }
+    barrier();
+    if(gl_LocalInvocationIndex==0u && loX<=hiX && loY<=hiY) {
+        atomicMin(bounds.minX,loX);atomicMin(bounds.minY,loY);atomicMax(bounds.maxX,hiX);atomicMax(bounds.maxY,hiY);
+    }
+}

@@ -1,0 +1,64 @@
+#version 440
+#extension GL_GOOGLE_include_directive : require
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params {
+    vec4 dimensions; // contour texture width/height, bin columns/rows
+    vec4 timing; // time, speed, phase, time_offset
+    vec4 style; // bill_size, seed
+} u;
+#include "../shaders/contour_print.glsl"
+#include "../shaders/money_path.glsl"
+#include "../shaders/background_noise.glsl"
+layout(rgba32f,binding=5) writeonly uniform image2D billPoses;
+layout(rgba32ui,binding=6) writeonly uniform uimage2D billLinks;
+layout(std430,binding=7) buffer BinHeads {uint heads[];};
+
+uint lc_exchange(int idx, uint item) {
+#ifdef LAYERCAKE_NAGA
+    // Replaced with an atomic exchange in gpu/compiler.rs.
+    return item;
+#else
+    return atomicExchange(heads[idx], item);
+#endif
+}
+
+void main() {
+    ivec2 at=ivec2(gl_GlobalInvocationID.xy),size=ivec2(u.dimensions.xy);
+    if(any(greaterThanEqual(at,size)))return;
+    uvec4 link=texelFetch(contourLinks,at,0);
+    if(link.w!=1u)return;
+    uint id=uint(at.y)*uint(size.x)+uint(at.x);
+    uvec4 rank=contourRank(id),root=contourLink(rank.z);
+    float perimeter=uintBitsToFloat(root.z)+uintBitsToFloat(contourRank(root.x).w);
+    if(perimeter<=.01)return;
+    float billSize=clamp(u.style.x,14.,44.),seed=clamp(u.style.y,0.,65535.);
+    float count=max(1.,floor(perimeter/billSize+.5)),pitch=perimeter/count;
+    float clock=clamp(u.timing.z,-10000.,10000.)+
+        (u.timing.x+clamp(u.timing.w,-100000.,100000.))*clamp(u.timing.y,-100.,100.);
+    float shift=mod(clock*18.+backgroundHash(vec2(2.,9.),seed)*perimeter,perimeter);
+    float start=id==rank.z?0.:perimeter-uintBitsToFloat(rank.w);
+    float end=link.x==rank.z?perimeter:perimeter-uintBitsToFloat(contourRank(link.x).w);
+    // Adjacent segments share exactly the same interval endpoint. A moving
+    // bill has one owner even as it crosses a segment or the contour origin.
+    if(end<=start)return;
+    // Division may round an exact boundary to the wrong side of an integer.
+    // Use it only to estimate nearby slots; ownership uses their actual
+    // positions and the shared segment endpoints, so a bill cannot be lost.
+    float estimate=floor((start-shift)/pitch),slot=0.,target=0.;
+    bool found=false;
+    for(int neighbor=-1;neighbor<=1;++neighbor) {
+        float candidate=estimate+float(neighbor),position=candidate*pitch+shift;
+        if(position>=start && position<end) {
+            slot=candidate;target=position;found=true;break;
+        }
+    }
+    if(!found)return;
+    float offset=(target-start)/(end-start)*uintBitsToFloat(link.z);
+    PrintContour contour=PrintContour(id,offset,target,perimeter);
+    vec4 pose=moneyPose(contour,target,billSize);
+    ivec2 bin=clamp(ivec2(floor(pose.xy/32.)),ivec2(0),ivec2(u.dimensions.zw)-1);
+    uint previous=lc_exchange(bin.y*int(u.dimensions.z)+bin.x,id);
+    imageStore(billPoses,at,pose);
+    imageStore(billLinks,at,uvec4(previous,rank.z,uint(mod(slot,count)),
+        floatBitsToUint(min(billSize,pitch))));
+}

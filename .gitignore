@@ -1,0 +1,21 @@
+/build/
+/build-*/
+/.devenv/
+/.direnv/
+/devenv.local.nix
+/devenv.local.yaml
+/result
+/result-*
+/*.png
+/frames/
+/renders/
+/examples/
+/.jj/
+/.agents/
+/.codex/
+__pycache__/
+*.pyc
+
+# Local development files
+/AGENTS.md
+/target/

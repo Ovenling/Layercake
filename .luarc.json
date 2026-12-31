@@ -1,0 +1,6 @@
+{
+  "runtime.version": "Lua 5.4",
+  "completion.maxSuggestCount": 512,
+  "workspace.library": ["addons/luals/layercake/library"],
+  "runtime.plugin": "addons/luals/layercake/plugin.lua"
+}

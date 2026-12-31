@@ -1,0 +1,29 @@
+[package]
+name = "layercake-preview"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[dependencies]
+layercake-engine = { path = "../engine", default-features = false }
+ovenling-ui = { git = "https://github.com/Ovenling/ovenling-ui", rev = "2306c9b9c40fcc01250957ca27e998cb21bf7473", default-features = false }
+cpal = "=0.16.0"
+fontdb = "0.24"
+hound = "3.5.1"
+resvg = { version = "0.50", default-features = false }
+rfd = "=0.15.4"
+serde_json = "1"
+png = "0.18"
+memmap2 = "0.9.12"
+tempfile = "3"
+
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "=0.33.3", default-features = false, features = ["glow", "wayland", "x11", "default_fonts"] }
+
+# A Windows VM can have a DX12 software adapter but no modern OpenGL ICD.
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "=0.33.3", default-features = false, features = ["wgpu", "default_fonts"] }
+wgpu = { version = "=27.0.1", default-features = false, features = ["std", "dx12", "wgsl"] }
+windows-sys = { version = "0.61.2", features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

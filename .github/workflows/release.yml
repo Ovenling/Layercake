@@ -1,0 +1,323 @@
+name: Layercake release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    outputs:
+      app: ${{ steps.plan.outputs.app }}
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
+      native: ${{ steps.plan.outputs.native }}
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 packaging/release.py plan
+
+  nix:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PACKAGES: ${{ needs.prepare.outputs.packages }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          install_url: https://releases.nixos.org/nix/nix-2.36.0/install
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            cores = 6
+            max-jobs = 1
+      - name: Install Cachix
+        if: github.event_name == 'push' && vars.CACHIX_CACHE != ''
+        continue-on-error: true
+        uses: cachix/cachix-action@3ba601ff5bbb07c7220846facfa2cd81eeee15a1 # v16
+        with:
+          name: ${{ vars.CACHIX_CACHE }}
+          authToken: ${{ secrets.CACHIX_READ_TOKEN }}
+          skipPush: true
+      - name: Check and build the flake
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          flake="github:$GITHUB_REPOSITORY/$COMMIT"
+          nix flake check "$flake" --no-update-lock-file --print-build-logs
+          mapfile -t attrs < <(jq -r '.[]' <<< "$PACKAGES")
+          targets=()
+          for attr in "${attrs[@]}"; do
+            target="$flake#packages.x86_64-linux.$attr"
+            test "$(nix eval --raw "$target.version" --no-update-lock-file)" = "$VERSION"
+            targets+=("$target")
+          done
+          nix build --no-link --no-update-lock-file --print-build-logs --json "${targets[@]}" > nix-build.json
+          jq -e 'length > 0 and all(.[]; .outputs.out | startswith("/nix/store/"))' nix-build.json
+      - name: Collect FFmpeg sources and rebuild instructions
+        run: |
+          out=$(jq -er '.[0].outputs.out' nix-build.json)
+          bash packaging/ffmpeg-source.sh "$out" ffmpeg-source.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-nix
+          path: |
+            nix-build.json
+            ffmpeg-source.tar.gz
+          if-no-files-found: error
+          overwrite: true
+      - name: Push and pin release closures
+        if: github.event_name == 'push' && vars.CACHIX_CACHE != ''
+        continue-on-error: true
+        env:
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        shell: bash
+        run: |
+          : "${CACHIX_AUTH_TOKEN:?Set CACHIX_AUTH_TOKEN or leave CACHIX_CACHE unset}"
+          repo_slug="${GITHUB_REPOSITORY#*/}"
+          while IFS= read -r path; do
+            cachix push "$CACHIX_CACHE" "$path"
+            cachix pin "$CACHIX_CACHE" "$repo_slug-$GITHUB_REF_NAME-${path##*/}" "$path"
+          done < <(jq -r '.[].outputs.out' nix-build.json | sort -u)
+
+  native:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.native) }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+      FORMAT: ${{ matrix.format }}
+      TARGET: ${{ matrix.target }}
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - name: Build and test in clean target containers
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          work=$(mktemp -d)
+          mkdir "$work/build" "$work/check" "$work/out"
+          git archive "$COMMIT" | tar -x -C "$work/build"
+          git archive "$COMMIT" | tar -x -C "$work/check"
+          SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$COMMIT")
+          export SOURCE_DATE_EPOCH
+          docker pull --platform linux/amd64 "$IMAGE"
+          image_id=$(docker image inspect --format '{{.Id}}' "$IMAGE")
+          image_digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          docker run --rm --platform linux/amd64 \
+            --mount "type=bind,src=$work/build,dst=/job/source" \
+            --mount "type=bind,src=$work/out,dst=/job/out" \
+            -e SOURCE_DATE_EPOCH -w /job/source "$image_id" \
+            bash packaging/build-native.sh "$FORMAT" "$VERSION" "$TARGET" /job/out
+          docker run --rm --platform linux/amd64 \
+            --mount "type=bind,src=$work/check,dst=/job/source" \
+            --mount "type=bind,src=$work/out,dst=/job/out,readonly" \
+            -w /job/source "$image_id" \
+            bash packaging/check-native.sh "$FORMAT" "$VERSION" "$TARGET" /job/out
+          python3 packaging/release.py collect "$work/out" "$RUNNER_TEMP/release-native" \
+            "$FORMAT" "$TARGET" "$image_digest" "$image_id"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-native-${{ matrix.target }}
+          path: ${{ runner.temp }}/release-native
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  windows:
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      windows_sources: ${{ steps.installer.outputs.sources }}
+      windows_sha256: ${{ steps.installer.outputs.sha256 }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            zstd
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-clang
+            mingw-w64-ucrt-x86_64-clang-libs
+            make
+            diffutils
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-libplacebo
+            mingw-w64-ucrt-x86_64-fast_float
+            mingw-w64-ucrt-x86_64-xxhash
+            mingw-w64-ucrt-x86_64-glslang
+            mingw-w64-ucrt-x86_64-spirv-tools
+            mingw-w64-ucrt-x86_64-spirv-headers
+            mingw-w64-ucrt-x86_64-dav1d
+            mingw-w64-ucrt-x86_64-lame
+            mingw-w64-ucrt-x86_64-libvpl
+            mingw-w64-ucrt-x86_64-libvpx
+            mingw-w64-ucrt-x86_64-opus
+            mingw-w64-ucrt-x86_64-amf-headers
+            mingw-w64-ucrt-x86_64-ffnvcodec-headers
+            mingw-w64-ucrt-x86_64-vulkan-headers
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-python
+      - name: Build and test the installed Windows package
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          build="$(cygpath -u "$RUNNER_TEMP")/lc"
+          bash packaging/windows/build.sh "$build" "$build/out"
+          # Install the independent reference tools only after staging and packaging.
+          pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-ffmpeg
+          python packaging/windows/check.py "$build/out/Layercake-$VERSION-x64-setup.exe"
+      - name: Record verified installer
+        id: installer
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'lc/out'
+          $name = "Layercake-$env:VERSION-x64-setup.exe"
+          $sha = (Get-FileHash (Join-Path $dir $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sources = "windows-dependency-sources.tar.gz"
+          $sourceHash = (Get-FileHash (Join-Path $dir $sources) -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sources=$sourceHash" >> $env:GITHUB_OUTPUT
+          "$sha  $name`n$sourceHash  $sources`n" | Set-Content "$dir/SHA256SUMS" -NoNewline -Encoding utf8NoBOM
+          @{system='x86_64-windows';name=$name;version=$env:VERSION;commit=$env:COMMIT;sha256=$sha;sources=@{name=$sources;sha256=$sourceHash}} |
+            ConvertTo-Json | Set-Content "$dir/build.json" -Encoding utf8NoBOM
+          "sha256=$sha" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-windows
+          path: ${{ runner.temp }}/lc/out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  assemble:
+    needs: [prepare, nix, native, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      release_sha256: ${{ steps.bundle.outputs.release_sha256 }}
+    env:
+      APP: ${{ needs.prepare.outputs.app }}
+      WINDOWS_SOURCES_SHA256: ${{ needs.windows.outputs.windows_sources }}
+      WINDOWS_SHA256: ${{ needs.windows.outputs.windows_sha256 }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: build-*
+          path: ${{ runner.temp }}/release-inputs
+      - name: Export source for the SBOM
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          mkdir "$RUNNER_TEMP/release-source"
+          git archive "$COMMIT" | tar -x -C "$RUNNER_TEMP/release-source"
+      - name: Generate SPDX source SBOM
+        uses: anchore/sbom-action@17ae1740179002c89186b61233e0f892c3118b11 # v0.23.0
+        with:
+          path: ${{ runner.temp }}/release-source
+          syft-version: v1.42.2
+          format: spdx-json
+          output-file: ${{ runner.temp }}/source.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Check Windows release safeguards
+        run: python3 tests/release_windows.py
+      - name: Assemble source, packages and manifest
+        id: bundle
+        run: |
+          python3 packaging/release.py assemble "$RUNNER_TEMP/release-inputs" \
+            "$RUNNER_TEMP/release-assets" "$RUNNER_TEMP/source.spdx.json"
+          cd "$RUNNER_TEMP/release-assets"
+          sha256sum --check --strict SHA256SUMS
+          hash=$(sha256sum SHA256SUMS)
+          echo "release_sha256=${hash%% *}" >> "$GITHUB_OUTPUT"
+      - name: Attest release assets
+        if: github.event_name == 'push' && !github.event.repository.private
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ runner.temp }}/release-assets/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/release-assets
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: [prepare, assemble]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    env:
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_SHA256: ${{ needs.assemble.outputs.release_sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/release-assets
+      - name: Upload, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 packaging/release.py publish "$RUNNER_TEMP/release-assets"

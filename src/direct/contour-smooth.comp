@@ -1,0 +1,47 @@
+#version 440
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params {vec4 dimensions;vec4 settings;} u;
+layout(binding=1) uniform sampler2D geometry;
+layout(binding=2) uniform usampler2D links;
+layout(rgba32f,binding=3) writeonly uniform image2D smoothGeometry;
+layout(rgba32ui,binding=4) writeonly uniform uimage2D smoothLinks;
+layout(rgba32ui,binding=5) writeonly uniform uimage2D ranks;
+const uint invalid=0xffffffffu;
+ivec2 address(uint id){uint width=uint(u.dimensions.z);return ivec2(id%width,id/width);}
+uvec4 linkAt(uint id){return texelFetch(links,address(id),0);}
+
+vec2 position(uint id,float offset) {
+    for(int step=0;step<48;++step) {
+        uvec4 link=linkAt(id);float span=uintBitsToFloat(link.z);
+        if(offset<0. && link.y!=invalid) {
+            id=link.y;offset+=uintBitsToFloat(linkAt(id).z);
+        } else if(offset>span && link.x!=invalid) {offset-=span;id=link.x;}
+        else break;
+    }
+    vec4 segment=texelFetch(geometry,address(id),0);
+    return mix(segment.xy,segment.zw,clamp(offset/max(uintBitsToFloat(linkAt(id).z),.00001),0.,1.));
+}
+void main() {
+    ivec2 at=ivec2(gl_GlobalInvocationID.xy);
+    if(any(greaterThanEqual(at,ivec2(u.dimensions.zw))))return;
+    uvec4 link=texelFetch(links,at,0);
+    if(link.w!=1u) {
+        imageStore(smoothGeometry,at,vec4(0.));imageStore(smoothLinks,at,uvec4(invalid));
+        imageStore(ranks,at,uvec4(invalid,0u,invalid,0u));return;
+    }
+    uint id=uint(at.y)*uint(u.dimensions.z)+uint(at.x),cursor=id;
+    float radius=2.,perimeter=0.;
+    // Tiny islands need a smaller radius so smoothing cannot collapse a dot.
+    for(int step=0;step<64;++step) {
+        uvec4 next=linkAt(cursor);perimeter+=uintBitsToFloat(next.z);cursor=next.x;
+        if(cursor==id){radius=min(radius,perimeter*.12);break;}
+        if(perimeter>=16. || cursor==invalid)break;
+    }
+    float span=uintBitsToFloat(link.z);
+    vec2 a=(position(id,-radius)+2.*position(id,0.)+position(id,radius))*.25;
+    vec2 b=(position(id,span-radius)+2.*position(id,span)+position(id,span+radius))*.25;
+    float length=max(length(b-a),.00001);
+    imageStore(smoothGeometry,at,vec4(a,b));
+    imageStore(smoothLinks,at,uvec4(link.xy,floatBitsToUint(length),1u));
+    imageStore(ranks,at,uvec4(link.x,floatBitsToUint(length),id,0u));
+}

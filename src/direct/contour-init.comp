@@ -1,0 +1,80 @@
+#version 440
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params { vec4 dimensions; vec4 settings; } u;
+layout(binding=1) uniform sampler2D source;
+layout(rgba32f,binding=2) writeonly uniform image2D geometry;
+layout(rgba32ui,binding=3) writeonly uniform uimage2D links;
+layout(rgba32ui,binding=4) writeonly uniform uimage2D ranks;
+const uint invalid=0xffffffffu;
+
+float alphaAt(vec2 p) {
+    if(any(lessThan(p,vec2(0.))) || any(greaterThanEqual(p,u.dimensions.xy)))return 0.;
+    return textureLod(source,p/u.dimensions.xy,0.).a;
+}
+float coverageAt(vec2 p) {
+    float a=alphaAt(p);
+    float peak=a,low=a;
+    // Normalize against a fixed field evaluated identically at every vertex.
+    // This retains faint silhouettes without using fragment-dependent levels
+    // that would disconnect neighboring marching cells.
+    for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x) {
+        float value=alphaAt(p+vec2(x,y));
+        peak=max(peak,value);low=min(low,value);
+    }
+    // Suppress opacity steps inside a visible union, while retaining the
+    // fractional coverage at its outside edge instead of binarizing AA pixels.
+    if(u.settings.x>.5 && low>0.)return 1.;
+    return a/max(peak,.001);
+}
+uint indexAt(ivec2 cell,int triangle) {
+    ivec2 at=ivec2(cell.x*2+triangle,cell.y);
+    if(any(lessThan(at,ivec2(0))) || any(greaterThanEqual(at,ivec2(u.dimensions.zw))))return invalid;
+    return uint(at.y)*uint(u.dimensions.z)+uint(at.x);
+}
+uint neighbor(ivec2 cell,int triangle,int edge) {
+    if(triangle==0) {
+        if(edge==0)return indexAt(cell+ivec2(0,-1),1);
+        if(edge==1)return indexAt(cell+ivec2(1,0),1);
+        return indexAt(cell,1);
+    }
+    if(edge==0)return indexAt(cell,0);
+    if(edge==1)return indexAt(cell+ivec2(0,1),0);
+    return indexAt(cell+ivec2(-1,0),0);
+}
+void main() {
+    ivec2 at=ivec2(gl_GlobalInvocationID.xy);
+    if(any(greaterThanEqual(at,ivec2(u.dimensions.zw))))return;
+    ivec2 cell=ivec2(at.x/2,at.y);int triangle=at.x%2;
+    vec2 origin=vec2(cell)-.5;
+    vec2 v[3];float a[3];
+    v[0]=origin;
+    v[1]=origin+(triangle==0?vec2(1.,0.):vec2(1.,1.));
+    v[2]=origin+(triangle==0?vec2(1.,1.):vec2(0.,1.));
+    for(int i=0;i<3;++i)a[i]=coverageAt(v[i]);
+    vec2 points[2];int edges[2];int count=0;
+    for(int i=0;i<3;++i) {
+        int j=(i+1)%3;
+        if((a[i]>=.5)!=(a[j]>=.5)) {
+            points[count]=mix(v[i],v[j],clamp((.5-a[i])/(a[j]-a[i]),0.,1.));
+            edges[count]=i;++count;
+        }
+    }
+    if(count!=2) {
+        imageStore(geometry,at,vec4(0.));
+        imageStore(links,at,uvec4(invalid));
+        imageStore(ranks,at,uvec4(invalid,0u,invalid,0u));return;
+    }
+    vec2 inside=v[0];for(int i=0;i<3;++i)if(a[i]>=.5)inside=v[i];
+    vec2 t=points[1]-points[0],d=inside-points[0];
+    // Clockwise around outer contours; holes naturally run the other way.
+    if(t.x*d.y-t.y*d.x<0.) {
+        vec2 swapPoint=points[0];points[0]=points[1];points[1]=swapPoint;
+        int swapEdge=edges[0];edges[0]=edges[1];edges[1]=swapEdge;
+    }
+    uint next=neighbor(cell,triangle,edges[1]),previous=neighbor(cell,triangle,edges[0]);
+    float length=max(length(points[1]-points[0]),.00001);
+    uint id=uint(at.y)*uint(u.dimensions.z)+uint(at.x);
+    imageStore(geometry,at,vec4(points[0],points[1]));
+    imageStore(links,at,uvec4(next,previous,floatBitsToUint(length),1u));
+    imageStore(ranks,at,uvec4(next,floatBitsToUint(length),id,0u));
+}

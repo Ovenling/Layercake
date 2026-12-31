@@ -1,0 +1,43 @@
+#version 440
+layout(local_size_x=64) in;
+layout(std140,binding=0) uniform Params {vec4 dimensions;vec4 timing;vec4 style;} u;
+layout(rgba32ui,binding=1) coherent uniform uimage2D billLinks;
+layout(std430,binding=2) buffer BinHeads {uint heads[];};
+layout(r32ui,binding=3) writeonly uniform uimage2D sortedHeads;
+const uint invalid=0xffffffffu;
+ivec2 address(uint id) {return ivec2(id%uint(u.dimensions.x),id/uint(u.dimensions.x));}
+uvec4 record(uint id) {return imageLoad(billLinks,address(id));}
+void nextLink(uint id,uint next) {uvec4 v=record(id);v.x=next;imageStore(billLinks,address(id),v);}
+bool inFront(uint a,uint b) {
+    uvec4 first=record(a),second=record(b);
+    return first.y>second.y || (first.y==second.y &&
+        (first.z>second.z || (first.z==second.z && a>b)));
+}
+void main() {
+    uint bin=gl_GlobalInvocationID.x,bins=uint(u.dimensions.z*u.dimensions.w);
+    if(bin>=bins)return;
+    uint head=heads[bin];
+    // Merge-sort each spatial bin by stable (contour, bill) identity. Atomic
+    // insertion order varies across frames and must never decide overlaps.
+    for(uint run=1u;head!=invalid;run*=2u) {
+        uint p=head,tail=invalid,newHead=invalid,merges=0u;
+        while(p!=invalid) {
+            ++merges;uint q=p,left=0u;
+            for(uint i=0u;i<run && q!=invalid;++i) {++left;q=record(q).x;}
+            uint right=run;
+            while(left>0u || (right>0u && q!=invalid)) {
+                uint selected;
+                if(left==0u) {selected=q;q=record(q).x;--right;}
+                else if(right==0u || q==invalid || inFront(p,q)) {
+                    selected=p;p=record(p).x;--left;
+                } else {selected=q;q=record(q).x;--right;}
+                if(tail==invalid)newHead=selected;else nextLink(tail,selected);
+                tail=selected;
+            }
+            p=q;
+        }
+        if(tail!=invalid)nextLink(tail,invalid);
+        head=newHead;if(merges<=1u)break;
+    }
+    imageStore(sortedHeads,ivec2(bin%uint(u.dimensions.z),bin/uint(u.dimensions.z)),uvec4(head));
+}

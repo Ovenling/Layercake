@@ -1,0 +1,11 @@
+# Original test asset: a square pyramid, authored for Layercake.
+v -80 -70 -80
+v 80 -70 -80
+v 80 -70 80
+v -80 -70 80
+v 0 100 0
+f 5 2 1
+f 5 3 2
+f 5 4 3
+f 5 1 4
+f 1 2 3 4

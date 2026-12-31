@@ -1,0 +1,70 @@
+#version 440
+#extension GL_GOOGLE_include_directive : require
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params {
+    vec4 dimensions; // contour texture extent, bin columns/rows
+    vec4 timing; // time, speed, phase, time offset
+    vec4 style; // desired pitch, seed, motion kind, cubic pose size
+} u;
+#include "../shaders/contour_print.glsl"
+#include "../shaders/money_path.glsl"
+#include "../shaders/background_noise.glsl"
+layout(rgba32f,binding=5) writeonly uniform image2D objectPoses;
+layout(rgba32ui,binding=6) writeonly uniform uimage2D objectLinks;
+layout(std430,binding=7) buffer BinHeads {uint heads[];};
+// Image units on the GLES backend are limited to bindings 0..7. Binding 1
+// is free in this compute pass (the graphics pass has its own sampler layout).
+layout(rgba32f,binding=1) writeonly uniform image2D objectMetadata;
+
+uint lc_exchange(int idx, uint item) {
+#ifdef LAYERCAKE_NAGA
+    // Replaced with an atomic exchange in gpu/compiler.rs.
+    return item;
+#else
+    return atomicExchange(heads[idx], item);
+#endif
+}
+
+void main() {
+    ivec2 at=ivec2(gl_GlobalInvocationID.xy),size=ivec2(u.dimensions.xy);
+    if(any(greaterThanEqual(at,size)))return;
+    uvec4 link=texelFetch(contourLinks,at,0);
+    if(link.w!=1u)return;
+    uint segment=uint(at.y)*uint(size.x)+uint(at.x);
+    uvec4 rank=contourRank(segment),root=contourLink(rank.z);
+    float perimeter=uintBitsToFloat(root.z)+uintBitsToFloat(contourRank(root.x).w);
+    if(perimeter<=.01)return;
+    float seed=clamp(u.style.y,0.,65535.);
+    int kind=int(u.style.z+.5);
+    float count=kind==2?max(2.,floor(perimeter/max(u.style.x,1.)*.5+.5)*2.):
+        max(1.,floor(perimeter/max(u.style.x,1.)+.5));
+    float pitch=perimeter/count;
+    float clock=clamp(u.timing.z,-10000.,10000.)+
+        (u.timing.x+clamp(u.timing.w,-100000.,100000.))*clamp(u.timing.y,-100.,100.);
+    float shift=0.;
+    if(kind==2)shift=clock*25.+backgroundHash(vec2(0.,37.),seed)*pitch;
+    if(kind==3)shift=clock*42.+backgroundHash(vec2(0.,3.),seed)*pitch;
+    shift=mod(shift,perimeter);
+    float start=segment==rank.z?0.:perimeter-uintBitsToFloat(rank.w);
+    float end=link.x==rank.z?perimeter:perimeter-uintBitsToFloat(contourRank(link.x).w);
+    if(end<=start)return;
+    float estimate=floor((start-shift)/pitch),slot=0.,target=0.;
+    bool found=false;
+    // Adjacent segments use identical interval endpoints and the exact slot
+    // position, so each motif belongs to just one segment as it moves.
+    for(int neighbor=-2;neighbor<=2;++neighbor) {
+        float candidate=mod(estimate+float(neighbor),count);
+        float position=candidate*pitch+shift;
+        position=mod(position,perimeter);
+        if(position>=start && position<end) {slot=candidate;target=position;found=true;break;}
+    }
+    if(!found)return;
+    float offset=(target-start)/(end-start)*uintBitsToFloat(link.z);
+    PrintContour contour=PrintContour(segment,offset,target,perimeter);
+    vec4 pose=moneyPose(contour,target,u.style.w);
+    ivec2 bin=clamp(ivec2(floor(pose.xy/32.)),ivec2(0),ivec2(u.dimensions.zw)-1);
+    uint previous=lc_exchange(bin.y*int(u.dimensions.z)+bin.x,segment);
+    imageStore(objectPoses,at,pose);
+    imageStore(objectLinks,at,uvec4(previous,rank.z,uint(slot),segment));
+    imageStore(objectMetadata,at,vec4(target,offset,perimeter,pitch));
+}

@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = optimize=+lto
+
+%:
+	dh $@ --buildsystem=cmake+ninja --builddirectory=build-native
+
+override_dh_auto_build:
+	cmake --build build-native --parallel 3 --target layercake-tests
+
+override_dh_auto_test:
+	ctest --test-dir build-native --output-on-failure --no-tests=error \
+		-R '^(engine-native|preview-model|preview-cache|lua-host-protocol|luals-generated)$$'
+
+override_dh_auto_install:
+	DESTDIR="$(CURDIR)/debian/layercake" cmake --install build-native
+	bash packaging/install-ffmpeg.sh "$(CURDIR)/debian/layercake"
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/layercake/usr/lib/layercake
+
+# These are private libraries, never exposed as a system codec provider.
+override_dh_makeshlibs:

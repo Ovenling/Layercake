@@ -1,0 +1,12 @@
+Windows shared libraries
+
+Layercake uses libplacebo (LGPL 2.1 or later), the LAME MP3 encoder
+(https://lame.sourceforge.io/, LGPL 2 or later) and mpg123 (copyright
+1995–2020 by Michael Hipp and others, LGPL 2.1). These libraries are
+provided without warranty. You may modify and replace the shared libraries
+and reverse engineer Layercake to debug those modifications.
+
+See licenses/windows/inventory.json for DLLs, versions, checksums and
+license files. Download windows-dependency-sources.tar.gz at no charge
+from the matching release at https://github.com/Ovenling/Layercake/releases.
+FFmpeg source is available separately as ffmpeg-source.tar.gz.

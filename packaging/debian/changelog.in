@@ -1,0 +1,5 @@
+layercake (@VERSION@) forky; urgency=medium
+
+  * Package the Layercake renderer, preview, Lua host and audio analyzer.
+
+ -- Yan Li <Yusyuriv@users.noreply.github.com>  @DATE@

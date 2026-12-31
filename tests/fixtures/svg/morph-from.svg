@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <g transform="translate(128 128)">
+  <path fill="#66e4be" fill-rule="evenodd" d="M100 0 A100 100 0 1 1 -100 0 A100 100 0 1 1 100 0 Z M45 0 A45 45 0 1 0 -45 0 A45 45 0 1 0 45 0 Z"/>
+  <circle cx="0" cy="0" r="20" fill="#ffce73"/>
+ </g>
+</svg>

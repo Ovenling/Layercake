@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Layercake Preview
+Comment=Preview and export motion graphics
+Exec=layercake-preview %f
+Icon=ing.ovenl.layercake
+Terminal=false
+Categories=Graphics;AudioVideo;Video;
+StartupWMClass=ing.ovenl.layercake

@@ -1,0 +1,19 @@
+#version 440
+layout(local_size_x=8,local_size_y=8) in;
+layout(std140,binding=0) uniform Params { vec4 dimensions; } u;
+layout(binding=1) uniform usampler2D previous;
+layout(rgba32ui,binding=2) writeonly uniform uimage2D outputRanks;
+const uint invalid=0xffffffffu;
+void main() {
+    ivec2 at=ivec2(gl_GlobalInvocationID.xy),size=ivec2(u.dimensions.zw);
+    if(any(greaterThanEqual(at,size)))return;
+    uvec4 a=texelFetch(previous,at,0);
+    if(a.x!=invalid) {
+        uvec4 b=texelFetch(previous,ivec2(a.x%uint(size.x),a.x/uint(size.x)),0);
+        if(b.z<a.z) {
+            a.z=b.z;a.w=floatBitsToUint(uintBitsToFloat(a.y)+uintBitsToFloat(b.w));
+        }
+        a.x=b.x;a.y=floatBitsToUint(uintBitsToFloat(a.y)+uintBitsToFloat(b.y));
+    }
+    imageStore(outputRanks,at,a);
+}

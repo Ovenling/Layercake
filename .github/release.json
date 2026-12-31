@@ -1,0 +1,11 @@
+{
+  "app": "layercake",
+  "native": [
+    "debian-testing",
+    "fedora44",
+    "fedora45"
+  ],
+  "nixPackages": [
+    "layercake"
+  ]
+}

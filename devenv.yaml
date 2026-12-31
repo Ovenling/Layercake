@@ -1,0 +1,4 @@
+inputs:
+  # Same revision as flake.lock: keep the native build and package toolchains in sync.
+  nixpkgs:
+    url: github:NixOS/nixpkgs/3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2

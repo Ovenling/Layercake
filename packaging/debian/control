@@ -1,0 +1,58 @@
+Source: layercake
+Section: video
+Priority: optional
+Maintainer: Yan Li <Yusyuriv@users.noreply.github.com>
+Homepage: https://ovenl.ing/layercake/
+Rules-Requires-Root: no
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.25),
+ ninja-build,
+ rustc (>= 1.88),
+ cargo (>= 1.88),
+ ca-certificates,
+ python3,
+ libasound2-dev,
+ pkgconf,
+ gcc,
+ libclang-dev,
+ libcurl4-openssl-dev,
+ libfontconfig-dev,
+ zlib1g-dev,
+ curl,
+ nasm,
+ patchelf,
+ libdav1d-dev,
+ libmp3lame-dev,
+ libopus-dev,
+ libplacebo-dev,
+ libvpx-dev,
+ libva-dev,
+ libvpl-dev,
+ libffmpeg-nvenc-dev,
+ libvulkan-dev
+
+Package: layercake
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ ca-certificates,
+ libvulkan1,
+ libegl1,
+ libgl1,
+ libx11-6,
+ libx11-xcb1,
+ libxcursor1,
+ libxi6,
+ libxrandr2,
+ libxkbcommon-x11-0,
+ libwayland-client0,
+ libwayland-cursor0,
+ libwayland-egl1,
+ xdg-utils,
+ fonts-dejavu-core
+Recommends: xdg-desktop-portal, zenity
+Description: Lua motion graphics renderer and preview editor
+ Create and preview Lua compositions in the egui desktop editor. Export still
+ frames and videos with FFmpeg and analyze soundtracks for animations.
