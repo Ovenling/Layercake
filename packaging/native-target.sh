@@ -6,16 +6,12 @@ fi
 format=$1 version=$2 target=$3 output=$4
 source /etc/os-release
 case "$format:$target:$ID:${VERSION_ID:-}:$(uname -m)" in
-    deb:debian-testing:debian:*:x86_64)
-        [[ ${VERSION_CODENAME:-} == forky || $(< /etc/debian_version) == forky/* ]] || {
-            echo 'Layercake requires Debian Forky' >&2
-            exit 2
-        }
+    deb:debian13:debian:13:x86_64|deb:ubuntu2604:ubuntu:26.04:x86_64)
         export DEBIAN_FRONTEND=noninteractive
-        revision="1+forky"
+        revision="1+$target"
         filename="layercake_$version-${revision}_amd64.deb"
         ;;
-    rpm:fedora44:fedora:44:x86_64|rpm:fedora45:fedora:45:x86_64)
+    rpm:fedora44:fedora:44:x86_64)
         revision="1.fc$VERSION_ID"
         filename="layercake-$version-$revision.x86_64.rpm"
         ;;

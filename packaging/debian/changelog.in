@@ -1,4 +1,4 @@
-layercake (@VERSION@) forky; urgency=medium
+layercake (@VERSION@) unstable; urgency=medium
 
   * Package the Layercake renderer, preview, Lua host and audio analyzer.
 

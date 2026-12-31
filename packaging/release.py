@@ -47,9 +47,9 @@ def ffmpeg_notice(repo, tag):
 
 
 TARGETS = {
-    "debian-testing": ("deb", "debian:forky"),
+    "debian13": ("deb", "debian:13"),
+    "ubuntu2604": ("deb", "ubuntu:26.04"),
     "fedora44": ("rpm", "fedora:44"),
-    "fedora45": ("rpm", "fedora:45"),
 }
 NIX_PACKAGES = ["layercake"]
 SETTINGS = Path(".github/release.json")
@@ -118,7 +118,7 @@ def check_source():
 
 def package_name(target, version):
     if TARGETS[target][0] == "deb":
-        return f"layercake_{version}-1+forky_amd64.deb"
+        return f"layercake_{version}-1+{target}_amd64.deb"
     return f"layercake-{version}-1.fc{target.removeprefix('fedora')}.x86_64.rpm"
 
 

@@ -8,7 +8,7 @@ For older builds, use the source link in **About** in Preview or choose
 `ffmpeg-source.tar.gz` from the matching release.
 
 Layercake ships a [Windows x64 installer](#windows-x64), native x86-64 packages
-for Debian Forky (testing), Fedora 44 and Fedora 45, and a [Nix package](#install-with-nix).
+for Debian 13, Ubuntu 26.04 and Fedora 44, and a [Nix package](#install-with-nix).
 To install a downloaded DEB, run `sudo apt install ./<file>.deb` with the actual
 filename. For an RPM, use `sudo dnf install ./<file>.rpm`. The release manifest
 identifies each target, source commit and package checksum. The SPDX SBOM
@@ -177,9 +177,9 @@ packages declare the shared library dependencies. The Windows installer
 includes the required runtime DLLs. Vulkan and OpenGL need working graphics
 drivers. The software backend runs without a GPU.
 
-The Debian job builds in `debian:forky`. The package name is `layercake`,
-and the file name includes the distribution, for example
-`layercake_0.1.0-1+forky_amd64.deb`. The installed programs use the FFmpeg
+The DEB jobs use Rust 1.97.1 in `debian:13` and `ubuntu:26.04`. Both install
+the `layercake` package. Choose the file marked `debian13` or `ubuntu2604`
+for your distribution. The installed programs use the FFmpeg
 libraries directly and run without the `ffmpeg` and `ffprobe` commands.
 Hardware encoding also needs a compatible GPU and driver.
 
@@ -281,14 +281,15 @@ source in separate disposable containers using the same image. Run the
 following from their respective source roots with a shared output directory.
 
 ```bash
-# Build container (debian:forky)
-bash packaging/build-native.sh deb 0.1.0 debian-testing /out
-# Fresh install container (debian:forky)
-bash packaging/check-native.sh deb 0.1.0 debian-testing /out
+# Build container (debian:13)
+bash packaging/build-native.sh deb 0.1.0 debian13 /out
+# Fresh install container (debian:13)
+bash packaging/check-native.sh deb 0.1.0 debian13 /out
 ```
 
-Use the version in `CMakeLists.txt`. For Fedora, use `rpm` and either
-`fedora44` in `fedora:44` or `fedora45` in `fedora:45`. The build runs
+Use the version in `CMakeLists.txt`. For Ubuntu, use `deb` and
+`ubuntu2604` in `ubuntu:26.04`. For Fedora, use `rpm` and `fedora44` in
+`fedora:44`. The build runs
 the engine and Preview unit tests, the Preview worker cache test, the Lua
 host protocol check and the LuaLS generation check. The install check compiles a shader,
 renders a frame with the software backend, verifies its PNG header and dimensions,

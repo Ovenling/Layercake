@@ -6,7 +6,7 @@ All packages use the unmodified FFmpeg 9.0.1 release archive. The build
 recipes pin Vulkan-Headers 1.4.363 for compilation. Your installed Vulkan
 loader and graphics driver can be newer.
 
-## Windows, Debian and Fedora
+## Windows, Debian, Ubuntu and Fedora
 
 In Layercake Preview, open About and select **FFmpeg source**. Alternatively,
 find your version of Layercake on the [releases page](https://github.com/Ovenling/Layercake/releases)

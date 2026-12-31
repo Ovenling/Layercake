@@ -1,9 +1,9 @@
 {
   "app": "layercake",
   "native": [
-    "debian-testing",
-    "fedora44",
-    "fedora45"
+    "debian13",
+    "ubuntu2604",
+    "fedora44"
   ],
   "nixPackages": [
     "layercake"
