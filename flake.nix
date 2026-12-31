@@ -23,7 +23,7 @@
               platforms = systems;
             };
             pname = "layercake";
-            version = "0.1.0";
+            version = "0.1.1";
             # Run the package tests without any demo compositions or media.
             src = pkgs.lib.cleanSourceWith {
               src = ./.;

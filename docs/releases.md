@@ -88,7 +88,7 @@ pacman -S --needed make diffutils zstd mingw-w64-ucrt-x86_64-{gcc,rust,cmake,nin
 bash packaging/windows/build.sh
 # Install the reference commands after building the installer.
 pacman -S --needed mingw-w64-ucrt-x86_64-ffmpeg
-python packaging/windows/check.py build-windows/installer/Layercake-0.1.0-x64-setup.exe
+python packaging/windows/check.py build-windows/installer/Layercake-0.1.1-x64-setup.exe
 ```
 
 Run the check in a disposable account with no existing Layercake installation.
@@ -268,6 +268,10 @@ the checksum list against the digest from assembly, verifies the exact
 file set and checks every uploaded digest before publishing. It uses
 `attestations: read` to verify the published release with `gh release verify`.
 
+The publisher retries draft lookup and attestation verification if GitHub
+needs time to show them. Each check allows up to two minutes of backoff.
+It never retries release creation, uploads or publication automatically.
+
 If an upload stops, rerun the failed publish job from the same run to reuse
 the original files. The publisher fills in missing assets on a matching
 draft. It refuses conflicting assets, prereleases, changed tags and already
@@ -282,9 +286,9 @@ following from their respective source roots with a shared output directory.
 
 ```bash
 # Build container (debian:13)
-bash packaging/build-native.sh deb 0.1.0 debian13 /out
+bash packaging/build-native.sh deb 0.1.1 debian13 /out
 # Fresh install container (debian:13)
-bash packaging/check-native.sh deb 0.1.0 debian13 /out
+bash packaging/check-native.sh deb 0.1.1 debian13 /out
 ```
 
 Use the version in `CMakeLists.txt`. For Ubuntu, use `deb` and
