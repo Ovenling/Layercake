@@ -1,7 +1,6 @@
 {
   "app": "layercake",
   "native": [
-    "debian13",
     "ubuntu2604",
     "fedora44"
   ],

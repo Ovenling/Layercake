@@ -48,7 +48,6 @@ def ffmpeg_notice(repo, tag):
 
 
 TARGETS = {
-    "debian13": ("deb", "debian:13"),
     "ubuntu2604": ("deb", "ubuntu:26.04"),
     "fedora44": ("rpm", "fedora:44"),
 }

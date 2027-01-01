@@ -1,6 +1,8 @@
 # Extracting debug info after patchelf can corrupt the ELF program headers.
 # Strip before editing RUNPATH, as the release ships no debuginfo RPM.
 %global debug_package %{nil}
+# Avoid generating full Rust debug data that would be stripped from the RPM.
+%global rustflags_debuginfo 0
 
 # Private media libraries must never satisfy another package's dependencies.
 %global __provides_exclude_from ^/usr/lib/layercake/.*$

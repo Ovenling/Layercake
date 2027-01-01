@@ -34,8 +34,7 @@ if [[ $format == deb ]]; then
     apt-get update
     apt-get install -y --no-install-recommends build-essential dpkg-dev
     apt-get build-dep -y --no-install-recommends ./
-    # Debian 13's rustc is older than the workspace minimum. Use the
-    # same verified toolchain for both DEB targets before going offline.
+    # Use the pinned Rust toolchain for the Ubuntu build.
     rust_version=1.97.1
     export RUSTUP_HOME="$work/rustup" RUSTUP_TOOLCHAIN="$rust_version"
     curl -fsSL --retry 3 https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init \
@@ -50,6 +49,7 @@ if [[ $format == deb ]]; then
 else
     dnf install -y dnf5-plugins rpm-build redhat-rpm-config tar gzip
     dnf builddep -y --define="upstream_version $version" packaging/layercake.spec
+    dnf clean all
     prepare_dependencies
     mkdir -p "$work/SOURCES"
     tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 \

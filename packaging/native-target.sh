@@ -6,7 +6,7 @@ fi
 format=$1 version=$2 target=$3 output=$4
 source /etc/os-release
 case "$format:$target:$ID:${VERSION_ID:-}:$(uname -m)" in
-    deb:debian13:debian:13:x86_64|deb:ubuntu2604:ubuntu:26.04:x86_64)
+    deb:ubuntu2604:ubuntu:26.04:x86_64)
         export DEBIAN_FRONTEND=noninteractive
         revision="1+$target"
         filename="layercake_$version-${revision}_amd64.deb"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(layercake VERSION 0.1.1 LANGUAGES NONE)
+project(layercake VERSION 0.1.2 LANGUAGES NONE)
 
 include(CTest)
 find_package(Python3 3.9 COMPONENTS Interpreter REQUIRED)
