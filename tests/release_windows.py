@@ -247,6 +247,7 @@ class WindowsRelease(unittest.TestCase):
                 if "/assets?" in path:
                     return [remote]
                 if args[-1].startswith("body="):
+                    self.assertIn(f"tag_name={tag}", args)
                     self.assertEqual(args[-1], f"body={notice}\n\nChanges")
                     draft["body"] = args[-1][5:]
                     return draft
@@ -300,19 +301,14 @@ class WindowsRelease(unittest.TestCase):
             })
         sbom = self.source.parent / "source.spdx.json"
         release.write_json(sbom, {"spdxVersion": "SPDX-2.3"})
-        def archive(command, stdout, check):
-            self.assertTrue(check)
-            self.assertEqual(command[:3], ["git", "archive", "--format=tar.gz"])
-            self.assertEqual(command[-1], self.commit)
-            stdout.write(b"source archive")
-
-        with (patch.object(release.subprocess, "run", side_effect=archive),
-              patch.object(release, "verify_ffmpeg_source") as verify):
+        with patch.object(release, "verify_ffmpeg_source") as verify:
             release.assemble(self.source, self.output, sbom)
             verify.assert_called_once_with(nix / release.FFMPEG_SOURCE)
             self.verify.assert_called_once_with(self.sources)
         manifest = json.loads((self.output / "release-manifest.json").read_text())
         self.assertEqual(manifest["windows"], self.metadata)
+        self.assertNotIn("source", manifest)
+        self.assertFalse((self.output / f'{self.settings["app"]}-{self.version}-source.tar.gz').exists())
         os.environ["RELEASE_SHA256"] = release.digest(self.output / "SHA256SUMS")
 
         def expected():
@@ -322,11 +318,10 @@ class WindowsRelease(unittest.TestCase):
         self.assertEqual(assets[self.name], f"sha256:{self.checksum}")
         self.assertEqual(set(assets), {
             self.name, runtime.ARCHIVE, release.FFMPEG_SOURCE, "source.spdx.json", "release-manifest.json", "SHA256SUMS",
-            f"layercake-{self.version}-source.tar.gz",
             *(release.package_asset(target, self.version) for target in self.settings["native"]),
         })
         self.assertEqual(set(manifest), {
-            "repository", "workflowRun", "commit", "version", "source", "sbom",
+            "repository", "workflowRun", "commit", "version", "sbom",
             "nix", "native", "windows", "ffmpeg",
         })
         extra = self.output / "unexpected-binary"

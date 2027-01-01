@@ -275,7 +275,7 @@ jobs:
           upload-release-assets: false
       - name: Check Windows release safeguards
         run: python3 tests/release_windows.py
-      - name: Assemble source, packages and manifest
+      - name: Assemble packages and manifest
         id: bundle
         run: |
           python3 packaging/release.py assemble "$RUNNER_TEMP/release-inputs" \

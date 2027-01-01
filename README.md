@@ -7,7 +7,7 @@
 > This project is still in early development. Bugs, incomplete features, and
 > breaking changes are likely before 1.0.
 
-[Release downloads](docs/releases.md) · [Windows](docs/releases.md#windows-x64) · [Nix](docs/releases.md#install-with-nix)
+[Release downloads](docs/releases.md) · [Windows](docs/releases.md#windows-x64) · [NixOS](#install-on-nixos)
 
 Layercake uses [FFmpeg](https://ffmpeg.org/) under the
 [GNU LGPL version 3 or later](https://www.gnu.org/licenses/lgpl-3.0.html).
@@ -22,6 +22,66 @@ On Windows 11 x64, install the setup executable and open **Layercake** from
 Start to choose a Lua composition. On the final screen, **Add a shortcut to the desktop** is checked by default. The installer includes Preview, the command-line
 renderer, render worker, Lua host, audio analyzer, FFmpeg libraries and shader compiler. See the
 [Windows guide](docs/releases.md#windows-x64) for an export example.
+
+## Install on NixOS
+
+These steps assume an existing NixOS flake. While the repository is private,
+Nix needs GitHub read access to `Ovenling/Layercake` even when using Cachix.
+
+**Without Cachix**, go straight to the installation steps below. Nix uses
+your configured caches and builds any missing packages locally.
+
+**With Cachix**, [enable the Ovenling cache](#enable-cachix-on-nixos) first.
+Then follow the same steps. On x86-64 Linux, Nix can download a matching
+build. Keep the app’s pinned inputs to maximize cache hits.
+
+Add this input at the top level of your system’s `flake.nix`.
+
+```nix
+inputs.layercake.url = "github:Ovenling/Layercake/v0.1.2";
+```
+
+Bind the inputs in your existing `outputs` function with
+`outputs = inputs@{ nixpkgs, ... }: ...`. Add the following entries to
+your host’s `nixpkgs.lib.nixosSystem` module list, keeping your other modules.
+
+```nix
+modules = [
+  ./configuration.nix
+  inputs.layercake.nixosModules.default
+  { programs.layercake.enable = true; }
+];
+```
+
+From the flake directory, replace `HOST` with the name under
+`nixosConfigurations` and apply the configuration.
+
+```sh
+sudo nixos-rebuild switch --flake .#HOST
+```
+
+Keep the updated `flake.lock`. Run `layercake` to open Layercake Preview.
+
+### Enable Cachix on NixOS
+
+This optional step trusts Ovenling’s signing key system-wide. Do it once
+for all Ovenling apps. Add these settings inside `configuration.nix`,
+appending to existing lists if present. The cache is public and needs no token.
+
+```nix
+nix.settings.substituters = [ "https://ovenling.cachix.org" ];
+nix.settings.trusted-public-keys = [
+  "ovenling.cachix.org-1:vqCffyVwImYT90BabnmfjphNsqCeiFj7KHYtrf/by10="
+];
+```
+
+Before adding the app, rebuild with your host name and check that both
+the URL and the signing key appear in the output.
+
+```sh
+sudo nixos-rebuild switch --flake .#HOST
+grep -F ovenling.cachix.org /etc/nix/nix.conf
+```
 
 ## API and source organization
 

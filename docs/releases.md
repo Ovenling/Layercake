@@ -28,6 +28,11 @@ xwininfo and Mesa software OpenGL drivers, then run
 You can verify a downloaded package using `gh release verify-asset TAG FILE -R
 OWNER/layercake` or check all downloaded files against `SHA256SUMS`.
 
+GitHub provides the tagged application source as ZIP and tar.gz downloads.
+These generated downloads are outside the release manifest and `SHA256SUMS`.
+The manifest and checksums still cover `ffmpeg-source.tar.gz` and
+`windows-dependency-sources.tar.gz`.
+
 ## Windows x64
 
 [Download the latest Windows dependency sources and notices](https://github.com/Ovenling/Layercake/releases/latest/download/windows-dependency-sources.tar.gz).
@@ -153,10 +158,10 @@ Enabling the module installs the Layercake Preview menu entry, the `layercake`
 launcher, `layercake-preview`, `layercake-render-worker`, `layercake-render`,
 `layercake-lua-host` and `layercake-analyze-audio`. Layercake starts on demand and requires no service.
 
-Replace `OWNER` and `TAG` with the GitHub owner and version tag.
+For a standalone user profile, run the following command.
 
 ```sh
-nix profile add github:OWNER/layercake/TAG#layercake
+nix profile add github:Ovenling/Layercake/v0.1.2#layercake
 ```
 
 For a declarative setup, add the release flake as an input and use
@@ -164,10 +169,7 @@ For a declarative setup, add the release flake as an input and use
 `environment.systemPackages` or `home.packages`. Commit your configuration's
 `flake.lock` to record the exact revision and locked dependencies.
 
-Cachix is optional. If the publisher advertises a Cachix cache, you can add its
-URL and signing key to Nix's trusted substituters and public keys to download
-matching builds. A `nixpkgs` input override can change the derivation and require
-a local build.
+See [Install on NixOS](../README.md#install-on-nixos) for the flake input, installation steps and optional Ovenling Cachix configuration.
 
 ## Layercake runtime requirements
 
@@ -261,7 +263,7 @@ in `licenses`.
 
 The Windows job passes its SHA-256 digest separately from the installer.
 Assembly checks the Windows installer, native packages and Nix outputs
-against the pinned commit and version, then adds the source archive, SPDX
+against the pinned commit and version, then adds the SPDX
 inventory, manifest and `SHA256SUMS`. Only the publish job has `contents: write`. It checks
 the checksum list against the digest from assembly, verifies the exact
 file set and checks every uploaded digest before publishing. It uses
