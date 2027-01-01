@@ -18,6 +18,8 @@ Layercake renders Lua motion graphics with a Rust engine and an egui desktop edi
 Preview supports playback, frame stepping, source reload and export. The renderer
 supports software, Vulkan and desktop OpenGL. FFmpeg libraries handle media I/O.
 
+![Layercake Preview showing a red and black animation above the playback timeline](docs/images/screenshot.webp)
+
 On Windows 11 x64, install the setup executable and open **Layercake** from
 Start to choose a Lua composition. On the final screen, **Add a shortcut to the desktop** is checked by default. The installer includes Preview, the command-line
 renderer, render worker, Lua host, audio analyzer, FFmpeg libraries and shader compiler. See the
